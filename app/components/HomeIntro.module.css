@@ -58,7 +58,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: linear-gradient(0deg, #080910a6, transparent 45%);
+  background: linear-gradient(0deg, #080910ed, #080910bf 30%, transparent 72%);
 }
 
 .caption {
@@ -67,19 +67,10 @@
   align-items: center;
   gap: .6em;
   width: 100%;
-  margin: clamp(.55rem, 1.3vw, 1rem);
-  padding: clamp(.65rem, 1.3vw, 1.15rem);
-  border: 1px solid #ffffff45;
-  background: #0a1020e6;
+  margin: clamp(1rem, 2vw, 2rem);
   font: 700 clamp(1.3rem, 2.3vw, 2.35rem)/1.04 var(--serif);
   letter-spacing: -.035em;
-}
-
-@supports (backdrop-filter: blur(1px)) {
-  .caption {
-    background: #0a1020a8;
-    backdrop-filter: blur(14px) saturate(1.1);
-  }
+  text-shadow: 0 1px 6px #080910b3;
 }
 
 .caption svg { flex: none; inline-size: .85em; block-size: .85em; }
