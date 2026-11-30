@@ -38,7 +38,7 @@ export default function Home() {
             <p>Choose a room for rehearsal or bring in an engineer or producer.</p>
           </div>
         </div>
-        <div className={styles.infoGrid}>
+        <div className={`${styles.infoGrid} ${styles.studioRateCards}`}>
           {studioOptions.map((tier) => (
             <article key={tier} className={styles.infoCard}>
               <h3 className={styles.iconLabel}>

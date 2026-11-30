@@ -357,6 +357,9 @@
   font-variant-numeric: tabular-nums;
 }
 
+.studioRateCards .infoCard { border-top-color: var(--site-black); }
+.studioRateCards .infoCard :is(h3 > svg, .rate, .textLink) { color: var(--site-black); }
+
 .featuredSession {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
