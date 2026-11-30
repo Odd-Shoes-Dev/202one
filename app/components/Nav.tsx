@@ -9,10 +9,11 @@ import site from './Site.module.css'
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/work', label: 'Services' },
+  { href: '/work', label: 'Studio Services' },
   { href: '/studio', label: 'Studio' },
   { href: '/live-sessions', label: 'Live Sessions' },
   { href: '/pricing', label: 'Pricing' },
+  { href: '/learn', label: 'Learn from Us' },
   { href: '/community', label: 'Community' },
   { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },

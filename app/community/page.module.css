@@ -1,5 +1,5 @@
 .section {
-  background: radial-gradient(ellipse at 96% 0%, #1b2854 0%, transparent 46%), var(--site-black);
+  background: radial-gradient(ellipse at 96% 0%, #4c271a 0%, transparent 46%), var(--site-black);
   color: var(--site-white);
   padding: clamp(3.5rem, 7vw, 6.5rem) var(--site-gutter);
 }
@@ -42,7 +42,7 @@
 }
 
 .waveform span:nth-child(3n + 2) {
-  color: #ffad7e;
+  color: var(--site-orange-hover);
 }
 
 .gallery {
@@ -61,7 +61,7 @@
   overflow: hidden;
   min-width: 0;
   border: 1px solid #ffffff39;
-  background: #161b2b;
+  background: var(--site-ink);
 }
 
 .frame:first-child {
@@ -150,7 +150,7 @@
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  color: #ffad7e;
+  color: var(--site-orange-hover);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: .3em;

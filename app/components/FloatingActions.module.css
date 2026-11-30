@@ -25,7 +25,7 @@
   color: var(--site-black);
 }
 
-.booking:hover:not(:disabled) { background: #ffa47b; }
+.booking:hover:not(:disabled) { background: var(--site-orange-hover); }
 .booking:disabled { cursor: default; opacity: .62; }
 
 .feedback {
@@ -103,7 +103,7 @@
   overflow-y: auto;
 }
 
-.dialog::backdrop { background: #0b1026b8; }
+.dialog::backdrop { background: #101010b8; }
 
 .heading {
   display: flex;
@@ -137,4 +137,4 @@
 }
 
 .error { color: #9d2b12; }
-.status { font-weight: 600; color: var(--site-blue); }
+.status { font-weight: 600; color: var(--site-ink); }

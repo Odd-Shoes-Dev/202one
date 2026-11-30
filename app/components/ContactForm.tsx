@@ -13,14 +13,14 @@ type Booking = { quote: QuoteOptions; date: string; start: number }
 
 const initialState: FeedbackState = { status: 'idle', message: '' }
 
-type ContactFormProps = { booking?: Booking; eventItems?: never } | { booking?: never; eventItems: EventItemId[] }
+type ContactFormProps = { booking?: Booking; eventItems?: never; packageEnquiry?: string } | { booking?: never; eventItems: EventItemId[]; packageEnquiry?: never }
 
-export default function ContactForm({ booking, eventItems }: ContactFormProps) {
+export default function ContactForm({ booking, eventItems, packageEnquiry }: ContactFormProps) {
   const submissionId = useRef<string | null>(null)
-  const [subject, setSubject] = useState('Studio booking')
+  const [subject, setSubject] = useState(packageEnquiry ? 'Creative services' : 'Studio booking')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
-  const [message, setMessage] = useState('')
+  const [message, setMessage] = useState(packageEnquiry ? `I’d like to enquire about the ${packageEnquiry} package.\n\n` : '')
 
   const [state, action, pending] = useActionState(async (previous: FeedbackState, data: FormData) => {
     submissionId.current ??= crypto.randomUUID()

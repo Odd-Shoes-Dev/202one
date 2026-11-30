@@ -4,13 +4,18 @@ import ContactForm from '@/app/components/ContactForm'
 import SitePage from '@/app/components/SitePage'
 import StudioLocation from '@/app/components/StudioLocation'
 import styles from '@/app/components/Site.module.css'
+import { photographyPackages } from '@/lib/photography-packages'
 
 export const metadata: Metadata = {
   title: 'Contact | 202One Studio',
   description: 'Contact 202One Studio or get directions to our studio in Mbarara, Uganda.',
 }
 
-export default function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ package?: string | string[] }> }) {
+  const { package: packageId } = await searchParams
+  const packageEnquiry = photographyPackages.flatMap(({ id, title, packages }) =>
+    packages.map(({ name }) => ({ id: `${id}-${name.toLowerCase()}`, label: `${title.replace(' Packages', '')} ${name}` })),
+  ).find(({ id }) => packageId === id)?.label
   const email = process.env.STUDIO_CONTACT_EMAIL
   const phone = process.env.STUDIO_CONTACT_PHONE
 
@@ -24,7 +29,7 @@ export default function ContactPage() {
             {email && <p><a href={`mailto:${email}`}>{email}</a></p>}
             {phone && <p><a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a></p>}
           </div>
-          <ContactForm />
+          <ContactForm key={packageEnquiry} packageEnquiry={packageEnquiry} />
           <div className={styles.contactLinks}>
             <Link href="/book#booking-flow" className={styles.textLink}>Choose a studio package</Link>
             <a href="#location" className={styles.textLink}>Find the studio</a>

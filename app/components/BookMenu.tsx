@@ -7,7 +7,7 @@ import styles from './Site.module.css'
 
 const options = [
   { href: '/book', label: 'Studio Space' },
-  { href: '/book?tier=services#booking-flow', label: 'Studio Services' },
+  { href: '/work', label: 'Studio Services' },
   { href: '/learn', label: 'Learn from Us' },
 ]
 

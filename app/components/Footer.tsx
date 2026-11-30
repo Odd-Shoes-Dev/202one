@@ -25,6 +25,7 @@ export default function Footer() {
               <Link href="/studio">The Space</Link>
               <Link href="/live-sessions">Live Sessions</Link>
               <Link href="/pricing">Pricing</Link>
+              <Link href="/learn">Learn from Us</Link>
               <Link href="/book">Book the Studio</Link>
             </div>
             <div>

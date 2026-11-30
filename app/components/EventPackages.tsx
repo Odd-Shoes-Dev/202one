@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { eventPackages, readEventItems, type EventItemId } from '@/lib/event-quote'
 import { ugx } from '@/lib/studio-quote'
 import ContactForm from './ContactForm'
@@ -24,6 +25,7 @@ export default function EventPackages({ initialItems }: { initialItems: EventIte
           <h2 id="event-heading">Event packages</h2>
           <p>Choose individual items from any tier. Prices are estimates in Uganda shillings.</p>
         </div>
+        <Link href="/work#photography-packages" className={site.textLink}>Photography &amp; Videography Packages</Link>
       </div>
       <div className={styles.layout}>
         <div className={styles.grid}>

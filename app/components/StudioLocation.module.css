@@ -51,7 +51,7 @@
   justify-items: start;
   gap: .55rem;
   padding: clamp(1rem, 2.5vw, 2rem);
-  background: var(--site-blue);
+  background: var(--site-ink);
   color: var(--site-white);
 }
 
@@ -70,11 +70,11 @@
   padding: .65rem 1rem;
   margin-top: .15rem;
   background: var(--site-white);
-  color: var(--site-blue);
+  color: var(--site-ink);
   font-weight: 700;
 }
 
-.directions:hover { background: #e5ebff; }
+.directions:hover { background: var(--site-orange-soft); }
 
 .compact .map {
   height: 100%;

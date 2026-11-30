@@ -20,7 +20,7 @@ export default function LiveSessionsPage() {
         <h2>202One Sessions</h2>
         <p>Our live recording series makes room for artists, worship teams and other creatives to share a performance in a stripped-back studio setting.</p>
         <p>Choose studio time and add video production or sound engineering to build your own live session package.</p>
-        <Link href={bookingHref({ tier: 'session', hours: 1, extras: ['production'] })} className={styles.blueButton}>Customize a live session</Link>
+        <Link href={bookingHref({ tier: 'session', hours: 1, extras: ['production'] })} className={styles.darkButton}>Customize a live session</Link>
       </section>
     </SitePage>
   )

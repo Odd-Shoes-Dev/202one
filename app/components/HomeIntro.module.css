@@ -45,7 +45,7 @@
   align-items: end;
   min-height: clamp(19rem, min(34vw, 58svh), 37rem);
   border: 1px solid #ffffff35;
-  background: #141a2b;
+  background: var(--site-ink);
 }
 
 .card img {
@@ -75,7 +75,7 @@
 }
 
 .caption svg { flex: none; inline-size: .85em; block-size: .85em; }
-.card:hover .caption, .card:focus-visible .caption { color: #ffb087; }
+.card:hover .caption, .card:focus-visible .caption { color: var(--site-orange-hover); }
 
 .galleryFooter {
   display: flex;

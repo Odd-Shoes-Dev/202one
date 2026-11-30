@@ -81,7 +81,7 @@
 
 .nav .mobileToggle { display: none; }
 
-@media (max-width: 74rem) {
+@media (max-width: 84rem) {
   .nav {
     display: flex;
     justify-content: space-between;
