@@ -148,6 +148,30 @@
 
 .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: .8rem; margin-top: .5rem; }
 
+.heroHome:has(.bookDropdown[open]) { overflow: visible; z-index: 1; }
+.bookDropdown { position: relative; }
+.bookDropdown summary { cursor: pointer; list-style: none; gap: .65rem; }
+.bookDropdown summary::-webkit-details-marker { display: none; }
+.bookDropdown[open] summary svg:last-child { rotate: 180deg; }
+.bookDropdown ul {
+  position: absolute;
+  inset-block-start: calc(100% + .45rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  width: max-content;
+  min-width: 12rem;
+  border: 1px solid var(--site-line);
+  background: var(--site-white);
+  color: var(--site-black);
+  box-shadow: 0 .75rem 2rem #0c0d1329;
+  list-style: none;
+  text-align: start;
+}
+.bookDropdown li + li { border-top: 1px solid var(--site-line); }
+.bookDropdown a { display: block; padding: .75rem 1rem; font-weight: 700; }
+.bookDropdown a:hover, .bookDropdown a:focus-visible { background: var(--site-paper); }
+.bookDropdown a:focus-visible { outline-offset: -2px; }
+
 @media (min-width: 60rem) {
   .hero:not(.heroHome) {
     min-height: clamp(26rem, 53svh, 38rem);

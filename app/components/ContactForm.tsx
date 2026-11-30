@@ -4,6 +4,7 @@ import { Send } from 'lucide-react'
 import { useActionState, useRef, useState } from 'react'
 import { submitEnquiry } from '@/app/actions/enquiry'
 import type { FeedbackState } from '@/app/actions/feedback'
+import type { EventItemId } from '@/lib/event-quote'
 import type { QuoteOptions } from '@/lib/studio-quote'
 import styles from './ContactForm.module.css'
 import site from './Site.module.css'
@@ -12,7 +13,9 @@ type Booking = { quote: QuoteOptions; date: string; start: number }
 
 const initialState: FeedbackState = { status: 'idle', message: '' }
 
-export default function ContactForm({ booking }: { booking?: Booking }) {
+type ContactFormProps = { booking?: Booking; eventItems?: never } | { booking?: never; eventItems: EventItemId[] }
+
+export default function ContactForm({ booking, eventItems }: ContactFormProps) {
   const submissionId = useRef<string | null>(null)
   const [subject, setSubject] = useState('Studio booking')
   const [name, setName] = useState('')
@@ -30,6 +33,10 @@ export default function ContactForm({ booking }: { booking?: Booking }) {
       data.set('date', booking.date)
       data.set('start', String(booking.start))
     }
+    if (eventItems) {
+      data.set('kind', 'event')
+      data.set('eventItems', eventItems.join(','))
+    }
     return submitEnquiry(previous, data)
   }, initialState)
 
@@ -39,9 +46,13 @@ export default function ContactForm({ booking }: { booking?: Booking }) {
 
   return (
     <form className={styles.form} action={action}>
-      <h3>{booking ? 'Request your booking' : 'Send a studio enquiry'}</h3>
-      <p>{booking ? 'Share your contact details so we can confirm availability and arrange payment.' : 'Tell us what you’re planning. We’ll reply to the email you provide.'}</p>
-      {!booking && (
+      <h3>{booking ? 'Request your booking' : eventItems ? 'Request an event quote' : 'Send a studio enquiry'}</h3>
+      <p>{booking
+        ? 'Share your contact details so we can confirm availability and arrange payment.'
+        : eventItems
+          ? 'Share your date, venue or plans so we can confirm availability and pricing.'
+          : 'Tell us what you’re planning. We’ll reply to the email you provide.'}</p>
+      {!booking && !eventItems && (
         <label>
           <span>What can we help with?</span>
           <select name="subject" value={subject} onChange={(event) => setSubject(event.target.value)}>
@@ -61,12 +72,12 @@ export default function ContactForm({ booking }: { booking?: Booking }) {
         <input name="email" type="email" autoComplete="email" required maxLength={200} value={email} onChange={(event) => setEmail(event.target.value)} />
       </label>
       <label>
-        <span>{booking ? 'Project notes (optional)' : 'Message'}</span>
-        <textarea name="message" rows={4} required={!booking} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} />
+        <span>{eventItems ? 'Event details (optional)' : booking ? 'Project notes (optional)' : 'Message'}</span>
+        <textarea name="message" rows={4} required={!booking && !eventItems} maxLength={1000} value={message} onChange={(event) => setMessage(event.target.value)} />
       </label>
       {state.status === 'error' && <p className={styles.error} role="alert">{state.message}</p>}
-      <button className={site.iconLabel} type="submit" disabled={pending}>
-        <Send aria-hidden="true" /> {pending ? 'Sending…' : booking ? 'Send booking request' : 'Send enquiry'}
+      <button className={site.iconLabel} type="submit" disabled={pending || eventItems?.length === 0}>
+        <Send aria-hidden="true" /> {pending ? 'Sending…' : booking ? 'Send booking request' : eventItems ? 'Send event enquiry' : 'Send enquiry'}
       </button>
     </form>
   )

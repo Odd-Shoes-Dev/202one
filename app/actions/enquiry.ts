@@ -1,6 +1,7 @@
 'use server'
 
 import { db } from '@/lib/adapters/db'
+import { readEventItems } from '@/lib/event-quote'
 import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, ugx } from '@/lib/studio-quote'
 import type { FeedbackState } from './feedback'
@@ -14,6 +15,7 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   const notes = String(data.get('message') ?? '').trim()
   const subject = subjects.find((item) => item === data.get('subject'))
   const booking = data.get('kind') === 'booking'
+  const event = data.get('kind') === 'event'
 
   if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
     return { status: 'error', message: 'Refresh the page and try again.' }
@@ -21,12 +23,12 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   if (!name || name.length > 100 || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: 'error', message: 'Enter your name and a valid reply email.' }
   }
-  if (notes.length > 1000 || (!booking && (!subject || !notes))) {
+  if (notes.length > 1000 || (!booking && !event && (!subject || !notes))) {
     return { status: 'error', message: 'Choose a topic and enter a message of up to 1,000 characters.' }
   }
 
   const details = [
-    booking ? 'Booking enquiry' : `Studio enquiry · ${subject}`,
+    booking ? 'Booking enquiry' : event ? 'Event package enquiry' : `Studio enquiry · ${subject}`,
     `Name: ${name.replace(/\s+/g, ' ')}`,
     `Reply to: ${email}`,
   ]
@@ -48,6 +50,16 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     )
   }
 
+  if (event) {
+    const items = readEventItems(data.get('eventItems'))
+    if (!items.length) return { status: 'error', message: 'Choose at least one event item.' }
+
+    details.push(
+      ...items.map(({ title, price }) => `${title} · ${ugx(price)}`),
+      `Estimated total: ${ugx(items.reduce((sum, { price }) => sum + price, 0))}`,
+    )
+  }
+
   if (notes) details.push('', notes)
   const message = details.join('\n')
   if (message.length > 2000) {
@@ -60,7 +72,9 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
       status: 'success',
       message: booking
         ? 'Your booking request was sent. The studio will reply by email to confirm availability.'
-        : 'Your enquiry was sent. The studio will reply by email.',
+        : event
+          ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
+          : 'Your enquiry was sent. The studio will reply by email.',
     }
   } catch (error) {
     console.error('[submitEnquiry] Unable to save enquiry', error instanceof Error ? error.name : '')

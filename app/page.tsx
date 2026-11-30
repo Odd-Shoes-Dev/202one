@@ -1,6 +1,6 @@
-import { ArrowRight, CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import { bookingHref, plans, ugx } from '@/lib/studio-quote'
+import BookMenu from './components/BookMenu'
 import FeaturedSession from './components/FeaturedSession'
 import HomeIntro from './components/HomeIntro'
 import SitePage from './components/SitePage'
@@ -21,14 +21,7 @@ export default function Home() {
       highlight="Finish it here."
       description="Book space to rehearse or record. Work with our team on film, photography, design, or event coverage."
       image="welcome"
-      actions={<>
-        <Link href="#studio-time" className={`${styles.primaryButton} ${styles.iconLabel}`}>
-          <CalendarDays aria-hidden="true" /> Book studio time
-        </Link>
-        <Link href="/work" className={`${styles.outlineButton} ${styles.iconLabel}`}>
-          Hire our creative team <ArrowRight aria-hidden="true" />
-        </Link>
-      </>}
+      actions={<BookMenu />}
     >
       <HomeIntro />
       <section className={`${styles.container} ${styles.section}`} id="studio-time" aria-labelledby="home-studio-rates">
