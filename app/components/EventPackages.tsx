@@ -8,7 +8,9 @@ import ContactForm from './ContactForm'
 import styles from './EventPackages.module.css'
 import site from './Site.module.css'
 
-export default function EventPackages({ initialItems }: { initialItems: EventItemId[] }) {
+export default function EventPackages({
+  initialItems, sectionId = 'events', photographyHref = '/events#photography-packages',
+}: { initialItems: EventItemId[]; sectionId?: string; photographyHref?: string }) {
   const [selected, setSelected] = useState(initialItems)
   const [quoteOpen, setQuoteOpen] = useState(false)
   const items = readEventItems(selected.join(','))
@@ -19,13 +21,13 @@ export default function EventPackages({ initialItems }: { initialItems: EventIte
   }
 
   return (
-    <section id="events" className={`${site.container} ${site.section} ${site.altSection}`} aria-labelledby="event-heading">
+    <section id={sectionId} className={`${site.container} ${site.section} ${site.altSection}`} aria-labelledby="event-heading">
       <div className={site.sectionHeading}>
         <div>
           <h2 id="event-heading">Event packages</h2>
           <p>Choose individual items from any tier. Prices are estimates in Uganda shillings.</p>
         </div>
-        <Link href="/work#photography-packages" className={site.textLink}>Photography &amp; Videography Packages</Link>
+        <Link href={photographyHref} className={site.textLink}>Photography &amp; Videography Packages</Link>
       </div>
       <div className={styles.layout}>
         <div className={styles.grid}>

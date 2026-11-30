@@ -45,7 +45,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.view { padding-inline: 1.05rem; margin-top: .45rem; }
+.view { padding-inline: 1.05rem; margin-top: .45rem; cursor: default; }
 .view:hover, .close:hover { background: var(--site-orange-soft); }
 .close { width: 2.75rem; }
 .close svg { width: 1.2rem; height: 1.2rem; }

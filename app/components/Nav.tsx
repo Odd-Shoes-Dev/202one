@@ -11,6 +11,7 @@ const links = [
   { href: '/', label: 'Home' },
   { href: '/work', label: 'Studio Services' },
   { href: '/studio', label: 'Studio' },
+  { href: '/events', label: 'Events' },
   { href: '/live-sessions', label: 'Live Sessions' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/learn', label: 'Learn from Us' },

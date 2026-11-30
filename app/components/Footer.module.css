@@ -4,7 +4,7 @@
   border-top: 1px solid #ffffff24;
 }
 
-.inner { padding: 3.5rem var(--site-gutter) calc(4.5rem + env(safe-area-inset-bottom)); }
+.inner { padding: 3.5rem var(--site-gutter) calc(.85rem + env(safe-area-inset-bottom)); }
 .top { display: grid; grid-template-columns: .9fr 1.5fr; gap: 2.5rem; padding-bottom: 2.75rem; }
 .identity { display: grid; align-content: start; justify-items: start; gap: .375rem; }
 .logo { color: white; font-size: 2.375rem; font-weight: 700; letter-spacing: -.085em; line-height: 1; margin-bottom: .75rem; }
@@ -16,7 +16,6 @@
 .links a:hover { color: var(--site-orange); text-decoration: underline; text-underline-offset: .2em; }
 .copyright { border-top: 1px solid #ffffff24; padding-top: 1.3rem; }
 @media (max-width: 46rem) {
-  .inner { padding-bottom: calc(9rem + env(safe-area-inset-bottom)); }
   .top { grid-template-columns: 1fr; }
   .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
 }

@@ -8,6 +8,7 @@ import styles from './Site.module.css'
 const options = [
   { href: '/book', label: 'Studio Space' },
   { href: '/work', label: 'Studio Services' },
+  { href: '/events', label: 'Events' },
   { href: '/learn', label: 'Learn from Us' },
 ]
 

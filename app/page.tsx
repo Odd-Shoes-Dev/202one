@@ -1,9 +1,10 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { bookingHref, plans, ugx } from '@/lib/studio-quote'
 import BookMenu from './components/BookMenu'
 import FeaturedSession from './components/FeaturedSession'
 import HomeIntro from './components/HomeIntro'
-import SitePage from './components/SitePage'
+import SitePage, { studioImage } from './components/SitePage'
 import StudioLocation from './components/StudioLocation'
 import StudioPlanIcon from './components/StudioPlanIcon'
 import WorkGrid from './components/WorkGrid'
@@ -24,6 +25,18 @@ export default function Home() {
       actions={<BookMenu />}
     >
       <HomeIntro />
+      <section id="events" className={`${styles.container} ${styles.section}`} aria-labelledby="home-events-heading">
+        <div className={styles.homeEvents}>
+          <div className={styles.homeEventsCopy}>
+            <h2 id="home-events-heading">Event coverage</h2>
+            <p>Photography, videography, drone coverage and live sound for introductions, weddings, performances and other events.</p>
+            <Link href="/events" className={styles.primaryButton}>Explore event packages</Link>
+          </div>
+          <div className={styles.homeEventsImage}>
+            <Image src={studioImage('events')} alt="" fill unoptimized sizes="(max-width: 704px) 94vw, 52vw" />
+          </div>
+        </div>
+      </section>
       <section className={`${styles.container} ${styles.section}`} id="studio-time" aria-labelledby="home-studio-rates">
         <div className={styles.sectionHeading}>
           <div>

@@ -1,15 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import PhotographyPackages from '@/app/components/PhotographyPackages'
 import ServiceCard from '@/app/components/ServiceCard'
 import ServiceDetails from '@/app/components/ServiceDetails'
 import SitePage from '@/app/components/SitePage'
 import styles from '@/app/components/Site.module.css'
 import catalog from '@/app/components/Services.module.css'
 import { eventPackages, type EventItem } from '@/lib/event-quote'
-import { photographyPackages } from '@/lib/photography-packages'
 import { categories } from '@/lib/portfolio'
 import { addons, bookingHref, plans, ugx } from '@/lib/studio-quote'
-import type { ServiceImage } from '@/lib/service-images'
 
 export const metadata: Metadata = {
   title: 'Studio Services | 202One Studio',
@@ -20,7 +19,6 @@ const studioPlans = ['space', 'session', 'production'] as const
 const musicLesson = eventPackages[0].items[0]
 const extraEventServices = eventPackages.flatMap(({ items }) => Array.from<EventItem>(items))
   .filter(({ id }) => id !== musicLesson.id && !Object.hasOwn(addons, id))
-const coverageTiers = [...new Set(photographyPackages.flatMap(({ packages }) => packages.map(({ name }) => name)))]
 
 export default function WorkPage() {
   return (
@@ -90,7 +88,7 @@ export default function WorkPage() {
                   <ServiceDetails title={title}>
                     <p>{description}</p>
                     <p className={catalog.price}>{ugx(price)} <small>estimated</small></p>
-                    <Link href={`/book?event=${id}#events`} className={styles.primaryButton}>Add to event quote</Link>
+                    <Link href={`/events?event=${id}#event-quote`} className={styles.primaryButton}>Add to event quote</Link>
                   </ServiceDetails>
                 </ServiceCard>
               ))}
@@ -112,63 +110,7 @@ export default function WorkPage() {
           </section>
         </div>
       </section>
-      <section id="photography-packages" className={`${styles.section} ${styles.container} ${styles.altSection}`} aria-labelledby="photography-heading">
-        <div className={styles.sectionHeading}>
-          <h2 id="photography-heading">Photography &amp; Videography Packages</h2>
-          <ServiceDetails title="Package price summary" buttonLabel="Compare packages">
-            <div className={catalog.tableScroll}>
-              <table className={catalog.comparison}>
-                <thead>
-                  <tr>
-                    <th scope="col">Package</th>
-                    {photographyPackages.map(({ id, title }) => <th key={id} scope="col">{title.replace(' Packages', '')}</th>)}
-                  </tr>
-                </thead>
-                <tbody>
-                  {coverageTiers.map((tier) => (
-                    <tr key={tier}>
-                      <th scope="row">{tier}</th>
-                      {photographyPackages.map(({ id, packages }) => {
-                        const item = packages.find(({ name }) => name === tier)
-                        return <td key={id}>{item ? ugx(item.price) : '—'}</td>
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </ServiceDetails>
-        </div>
-        <div className={catalog.catalog}>
-          {photographyPackages.map(({ id, title, packages }) => (
-            <section key={id} className={catalog.group} aria-labelledby={id}>
-              <h3 className={catalog.groupTitle} id={id}>{title}</h3>
-              <div className={catalog.grid}>
-                {packages.map((item) => (
-                  <ServiceCard key={item.name} image={`${id}-${item.name.toLowerCase()}` as ServiceImage}>
-                    <h4>{item.name} Package</h4>
-                    <p>{item.summary}</p>
-                    <ServiceDetails title={`${title.replace(' Packages', '')} · ${item.name}`}>
-                      <p className={catalog.price}>{ugx(item.price)}</p>
-                      <div className={catalog.included}>
-                        <div>
-                          <h4>Coverage</h4>
-                          <ul>{item.coverage.map((entry) => <li key={entry}>{entry}</li>)}</ul>
-                        </div>
-                        <div>
-                          <h4>Deliverables</h4>
-                          <ul>{item.deliverables.map((entry) => <li key={entry}>{entry}</li>)}</ul>
-                        </div>
-                      </div>
-                      <Link href={`/contact?package=${id}-${item.name.toLowerCase()}#contact-options`} className={styles.primaryButton}>Enquire about this package</Link>
-                    </ServiceDetails>
-                  </ServiceCard>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
-      </section>
+      <PhotographyPackages />
     </SitePage>
   )
 }

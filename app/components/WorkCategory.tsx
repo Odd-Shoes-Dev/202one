@@ -50,7 +50,7 @@ export default function WorkCategory({ slug }: { slug: CategorySlug }) {
   return (
     <SitePage title={category.title} description={category.description} image={category.image}
       actions={slug === 'videography-photography' || slug === 'audio-video-services'
-        ? <Link href="/work#photography-packages" className={styles.primaryButton}>View coverage packages</Link>
+        ? <Link href="/events#photography-packages" className={styles.primaryButton}>View coverage packages</Link>
         : undefined}
     >
       <div className={styles.sectionNav}>
