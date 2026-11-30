@@ -1,4 +1,5 @@
 .intro {
+  --lucide-surface: var(--site-white);
   padding: clamp(1.25rem, 2.35vw, 2.45rem) var(--site-gutter) clamp(2.25rem, 5vw, 4rem);
   background: var(--site-black);
   color: var(--site-white);

@@ -62,6 +62,7 @@
 .navLinks a[data-active='true'] { color: var(--site-orange); }
 
 .navCta, .mobileToggle {
+  --lucide-surface: var(--site-white);
   justify-content: center;
   border: 1px solid var(--site-orange);
   color: var(--site-white);
@@ -73,6 +74,7 @@
 
 .navCta:hover,
 .navCta[aria-current='page'] {
+  --lucide-surface: transparent;
   background: var(--site-orange);
   color: var(--site-black);
 }

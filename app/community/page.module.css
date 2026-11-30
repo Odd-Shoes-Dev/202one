@@ -132,6 +132,7 @@
 }
 
 .gatherings li {
+  --lucide-surface: var(--site-white);
   display: flex;
   align-items: center;
   gap: .55rem;
@@ -142,7 +143,6 @@
   flex: none;
   inline-size: 1rem;
   block-size: 1rem;
-  color: var(--site-orange);
   stroke-width: 1.8;
 }
 

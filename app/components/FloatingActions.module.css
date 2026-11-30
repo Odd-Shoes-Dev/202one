@@ -29,6 +29,7 @@
 .booking:disabled { cursor: default; opacity: .62; }
 
 .feedback {
+  --lucide-surface: var(--site-white);
   justify-self: start;
   min-height: 2rem;
   padding: 0;

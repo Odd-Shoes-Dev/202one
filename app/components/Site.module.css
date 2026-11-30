@@ -48,8 +48,6 @@
   stroke-width: 1.8;
 }
 
-.workCard h3 > svg, .infoCard h3 > svg { color: var(--site-blue); }
-
 .hero {
   position: relative;
   isolation: isolate;
@@ -174,7 +172,7 @@
 
 .primaryButton { background: var(--site-orange); color: var(--site-black); }
 .primaryButton:hover { background: #ffa47b; }
-.outlineButton { border-color: #ffffffa6; background: #0b0e1c42; color: var(--site-white); }
+.outlineButton { --lucide-surface: var(--site-white); border-color: #ffffffa6; background: #0b0e1c42; color: var(--site-white); }
 .outlineButton:hover { background: var(--site-white); color: var(--site-black); }
 
 .heroHome .outlineButton { background: #121925d9; }
@@ -218,7 +216,8 @@
 .workImage { position: relative; overflow: hidden; aspect-ratio: 2.15; background: var(--site-black); }
 .workImage img { object-fit: cover; }
 .workCardContent { padding: 1.2rem clamp(1rem, 3vw, 1.625rem) 1.35rem; border-top: 3px solid var(--site-blue); }
-.workCard h3 { font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.055em; line-height: 1.15; }
+.workCard h3 { display: flex; align-items: flex-start; font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.055em; line-height: 1.15; }
+.workCard h3 > svg { inline-size: 1em; block-size: 1em; margin-block-start: .075em; }
 .workCard:hover h3 { color: var(--site-blue); }
 .workCard p { color: var(--site-muted); margin-top: .35rem; }
 
@@ -358,7 +357,7 @@
 }
 
 .studioRateCards .infoCard { border-top-color: var(--site-black); }
-.studioRateCards .infoCard :is(h3 > svg, .rate, .textLink) { color: var(--site-black); }
+.studioRateCards .infoCard :is(.rate, .textLink) { color: var(--site-black); }
 
 .featuredSession {
   display: grid;
