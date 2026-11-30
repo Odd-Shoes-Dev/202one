@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { getSql } from '@/lib/adapters/db/client'
-import { availableSlot, studioTime } from '@/lib/demo-reservations'
+import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
-import { addons, demoDeposit, durationOptions, plans, quoteLines, type QuoteOptions } from '@/lib/studio-quote'
+import { addons, studioDeposit, durationOptions, plans, quoteLines, type QuoteOptions } from '@/lib/studio-quote'
 
 type PaymentState = 'pending' | 'paid' | 'review'
 type Payment = {
@@ -53,15 +53,15 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     return { error: 'Enter a name and a valid email address.' }
   }
 
-  const resource = quote.tier === 'services' ? 'services' : 'studio'
-  if (!availableSlot({ date, start, hours: quote.hours, resource }, [])) {
+  if (!isBookableTime({ date, start, hours: quote.hours })) {
     return { error: 'Choose a future time within the studio’s booking hours.', changeTime: true }
   }
 
   const items = quoteLines({ ...quote, extras: [...new Set(quote.extras)].sort() })
   const total = items.reduce((sum, item) => sum + item.amount, 0)
   if (!total) return { error: 'Choose at least one service to continue.' }
-  const amount = deposit ? Math.min(demoDeposit, total) : total
+  const depositAmount = Math.min(studioDeposit, total)
+  const amount = deposit ? depositAmount : total
   const type = quote.tier === 'services' ? 'event' : quote.tier
   const startsAt = `${date}T${studioTime(start)}:00+03:00`
   const endsAt = `${date}T${studioTime(start + quote.hours)}:00+03:00`
@@ -76,7 +76,7 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     sql`WITH reservation AS (
       INSERT INTO bookings (id, type, artist_name, email, starts_at, ends_at, rate_per_hour, duration_hours, total_amount, deposit_amount, admin_notes)
       SELECT ${id}::uuid, ${type}::booking_type, ${name}, ${email}, ${startsAt}::timestamptz, ${endsAt}::timestamptz,
-        ${plans[quote.tier].hourly}, ${quote.hours}, ${total}, ${Math.min(demoDeposit, total)},
+        ${plans[quote.tier].hourly}, ${quote.hours}, ${total}, ${depositAmount},
         ${config.environment === 'sandbox' ? 'Pesapal sandbox booking' : null}
       WHERE ${startsAt}::timestamptz > now() AND NOT EXISTS (
         SELECT 1 FROM bookings AS b

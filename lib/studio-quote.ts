@@ -19,7 +19,7 @@ export const addons = {
   'event-photography': { title: 'Event photography', price: 100000 },
 } as const
 
-export const demoDeposit = 10000
+export const studioDeposit = 10000
 export const durationOptions = [1, 2, 3, 4, 5, 6, 7, 8]
 export type StudioPlan = keyof typeof plans
 export type StudioAddon = keyof typeof addons

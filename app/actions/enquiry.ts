@@ -1,7 +1,7 @@
 'use server'
 
 import { db } from '@/lib/adapters/db'
-import { availableSlot, studioTime } from '@/lib/demo-reservations'
+import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, ugx } from '@/lib/studio-quote'
 import type { FeedbackState } from './feedback'
 
@@ -38,8 +38,7 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     const lines = quoteLines(quote)
     const date = String(data.get('date') ?? '')
     const start = Number(data.get('start'))
-    const slot = { date, start, hours: quote.hours, resource: quote.tier === 'services' ? 'services' as const : 'studio' as const }
-    if (tier !== quote.tier || Number(hours) !== quote.hours || !lines.length || !availableSlot(slot, [])) {
+    if (tier !== quote.tier || Number(hours) !== quote.hours || !lines.length || !isBookableTime({ date, start, hours: quote.hours })) {
       return { status: 'error', message: 'Go back and choose a valid package, date, and time.' }
     }
     details.push(

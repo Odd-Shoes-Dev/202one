@@ -23,7 +23,7 @@ The `/book` checkout takes UGX deposits and full payments through Pesapal API 3.
 
 Use the production Neon database, apply migration `009`, and register the production site's own IPN URL with the live merchant account. Set `PESAPAL_ENVIRONMENT=live`, the live consumer key and secret, the corresponding production IPN ID, and the production HTTPS origin. Keep the values in the server environment. Confirm the studio’s rates in [`lib/studio-quote.ts`](../lib/studio-quote.ts) before enabling live charges. Check that the deployed IPN route is publicly reachable.
 
-The booking page shows checkout as unavailable when payment settings are missing. To run the browser-only demo in a development environment, leave `PESAPAL_ENVIRONMENT` unset and set `STUDIO_DEMO_CHECKOUT=true`.
+When payment settings are missing, the booking page accepts booking enquiries. To test the payment flow, configure Pesapal sandbox checkout.
 
 The checkout holds a slot for up to 15 minutes. Payments verified after the hold ends, amount or currency mismatches, and reversals appear for studio review in the receipt and the booking’s admin notes. Review any outstanding Flutterwave test checkouts before switching providers. Previous records will remain visible in Admin and on their receipt links.
 
