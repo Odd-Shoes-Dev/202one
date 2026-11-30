@@ -1,7 +1,7 @@
-import { createHash } from 'node:crypto'
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { getSql } from '@/lib/adapters/db/client'
 import { isBookableTime, studioTime } from '@/lib/studio-schedule'
-import { checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
+import { cancelPesapalCheckout, checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
 import { addons, studioDeposit, durationOptions, plans, quoteLines, type QuoteOptions } from '@/lib/studio-quote'
 
 type PaymentState = 'pending' | 'paid' | 'review'
@@ -28,13 +28,44 @@ type CheckoutInput = {
   email: string
 }
 
-type CheckoutResult = { url: string } | { error: string; changeTime?: boolean; retry?: boolean; statusHref?: string }
+export type StudioPaymentWindow = {
+  url: string
+  reference: string
+  statusHref: string
+  expiresAt: number
+  cancelToken: string
+}
+
+type CheckoutResult = { paymentWindow: StudioPaymentWindow } | { url: string } | { error: string; changeTime?: boolean; retry?: boolean; statusHref?: string }
 
 const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
 
 export function paymentBookingId(reference: string) {
   const id = reference.slice('202ONE-'.length)
   return reference.startsWith('202ONE-') && idPattern.test(id) ? id : null
+}
+
+function checkoutCancelToken(config: PesapalConfig, reference: string) {
+  return createHmac('sha256', config.consumerSecret).update(`202one-cancel:${config.environment}:${reference}`).digest('hex')
+}
+
+async function failStudioCheckout(id: string, trackingId: string | null = null) {
+  const sql = getSql()
+  const [, failed] = await sql.transaction([
+    sql`SELECT pg_advisory_xact_lock(hashtext('202one-studio-schedule'))`,
+    sql`WITH failed AS (
+      UPDATE studio_checkout_payments AS p SET
+        hold_until = LEAST(p.hold_until, now()),
+        pesapal_tracking_id = COALESCE(p.pesapal_tracking_id, ${trackingId}::uuid)
+      FROM bookings AS b WHERE p.booking_id = ${id} AND b.id = p.booking_id
+        AND p.state = 'pending' AND b.status = 'pending'
+        AND (p.pesapal_tracking_id IS NULL OR p.pesapal_tracking_id = ${trackingId}::uuid)
+      RETURNING p.booking_id
+    )
+    UPDATE bookings AS b SET status = 'failed', updated_at = now()
+    FROM failed WHERE b.id = failed.booking_id RETURNING b.id`,
+  ])
+  return failed.length > 0
 }
 
 export async function startStudioPayment(config: PesapalConfig, input: CheckoutInput): Promise<CheckoutResult> {
@@ -68,6 +99,7 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
   const hash = createHash('sha256').update(JSON.stringify([type, startsAt, endsAt, amount, items, name, email])).digest('hex')
   const reference = `202ONE-${id}`
   const statusHref = `/book/payment?${new URLSearchParams({ tx_ref: reference })}`
+  const cancelToken = checkoutCancelToken(config, reference)
   const sql = getSql()
 
   // Serialize holds and confirmations so overlapping requests see the latest committed schedule.
@@ -97,6 +129,7 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
 
   if (!created.length) {
     const [existing] = await sql`SELECT p.request_hash, p.checkout_url, p.state, p.pesapal_environment,
+      floor(extract(epoch from p.hold_until) * 1000)::double precision AS expires_at_ms,
       b.status AS booking_status, p.hold_until <= now() AS expired
       FROM studio_checkout_payments p JOIN bookings b ON b.id = p.booking_id WHERE p.booking_id = ${id}`
     if (!existing) return { error: 'That time is unavailable. Choose another slot.', changeTime: true }
@@ -105,32 +138,76 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     }
     if (existing.state !== 'pending') return { url: statusHref }
     if (existing.expired || existing.booking_status !== 'pending') return { error: 'This checkout has expired. Choose a time to try again.', changeTime: true }
-    if (existing.checkout_url) return { url: existing.checkout_url as string }
+    if (existing.checkout_url) return {
+      paymentWindow: { url: existing.checkout_url, reference, statusHref, expiresAt: existing.expires_at_ms, cancelToken },
+    }
     return { error: 'The checkout link is still pending. Try again shortly or check the payment status.', statusHref }
   }
 
   try {
     const checkout = await createPesapalCheckout(config, reference, amount, { name, email }, amount < total)
-    const [saved] = await sql`UPDATE studio_checkout_payments SET
-      checkout_url = ${checkout.url}, pesapal_tracking_id = ${checkout.trackingId}
-      WHERE booking_id = ${id} AND (pesapal_tracking_id IS NULL OR pesapal_tracking_id = ${checkout.trackingId})
-      RETURNING state, hold_until <= now() AS expired`
+    const [saved] = await sql`UPDATE studio_checkout_payments AS p SET
+      checkout_url = ${checkout.url}, pesapal_tracking_id = ${checkout.trackingId},
+      hold_until = CASE WHEN p.state = 'pending' AND b.status = 'pending' AND p.hold_until > now()
+        THEN LEAST(b.starts_at, now() + (${checkoutMinutes}::integer * interval '1 minute')) ELSE p.hold_until END
+      FROM bookings AS b WHERE p.booking_id = ${id} AND b.id = p.booking_id
+        AND (p.pesapal_tracking_id IS NULL OR p.pesapal_tracking_id = ${checkout.trackingId})
+      RETURNING p.state, p.hold_until <= now() AS expired, b.status AS booking_status,
+        floor(extract(epoch from p.hold_until) * 1000)::double precision AS expires_at_ms`
     if (!saved) throw new Error('Pesapal checkout details could not be saved')
-    if (saved.state !== 'pending' || saved.expired) return { url: statusHref }
-    return { url: checkout.url }
+    if (saved.state !== 'pending' || saved.booking_status !== 'pending' || saved.expired) return { url: statusHref }
+    return { paymentWindow: { url: checkout.url, reference, statusHref, expiresAt: saved.expires_at_ms, cancelToken } }
   } catch (error) {
     if (error instanceof PesapalCheckoutRejected) {
-      await sql`WITH rejected AS (
-        UPDATE studio_checkout_payments SET hold_until = now()
-        WHERE booking_id = ${id} AND state = 'pending' RETURNING booking_id
-      )
-      UPDATE bookings SET status = 'failed', updated_at = now()
-      FROM rejected WHERE bookings.id = rejected.booking_id AND bookings.status = 'pending'`
+      await failStudioCheckout(id)
       console.error(error.message)
-      return { error: 'Pesapal could not open checkout. Please try again.', retry: true }
+      return { error: 'Could not open the payment window. Please try again.', retry: true }
     }
     console.error('Pesapal checkout response could not be confirmed')
     return { error: 'We could not confirm the checkout link. Check the payment status before trying another booking.', statusHref }
+  }
+}
+
+export async function cancelStudioPayment(config: PesapalConfig, reference: string, cancelToken: string, reason: 'customer' | 'timeout') {
+  const id = paymentBookingId(reference)
+  if (!id || !/^[0-9a-f]{64}$/.test(cancelToken)
+    || !timingSafeEqual(Buffer.from(cancelToken, 'hex'), Buffer.from(checkoutCancelToken(config, reference), 'hex'))) {
+    return { status: 'unavailable' } as const
+  }
+  const sql = getSql()
+  const [, claimed] = await sql.transaction([
+    sql`SELECT pg_advisory_xact_lock(hashtext('202one-studio-schedule'))`,
+    sql`WITH released AS (
+      UPDATE studio_checkout_payments AS p SET hold_until = LEAST(p.hold_until, now())
+      FROM bookings AS b WHERE p.booking_id = ${id} AND b.id = p.booking_id
+        AND p.state = 'pending' AND b.status = 'pending'
+        AND p.pesapal_environment = ${config.environment} AND p.pesapal_tracking_id IS NOT NULL
+        AND (${reason === 'customer'} OR p.hold_until <= now())
+      RETURNING p.booking_id, p.pesapal_tracking_id
+    )
+    UPDATE bookings AS b SET status = 'cancelled', updated_at = now()
+    FROM released WHERE b.id = released.booking_id
+    RETURNING released.pesapal_tracking_id`,
+  ])
+
+  if (!claimed.length) {
+    const current = await readStudioPayment(id)
+    if (!current || current.pesapal_environment !== config.environment) return { status: 'unavailable' } as const
+    if (current.state !== 'pending' || current.booking_status !== 'pending') return { status: 'settled' } as const
+    return { status: 'waiting' } as const
+  }
+
+  try {
+    await cancelPesapalCheckout(config, claimed[0].pesapal_tracking_id)
+    return { status: 'cancelled' } as const
+  } catch {
+    // Pesapal may have completed the payment while the cancellation was in progress.
+    const current = await reconcileStudioPayment(config, reference).catch(() => null)
+    if (current && current.state !== 'pending') return { status: 'settled' } as const
+    await sql`UPDATE bookings SET admin_notes = concat_ws(E'\n', admin_notes,
+      '202One released this checkout, but Pesapal did not confirm cancellation.')
+      WHERE id = ${id} AND status = 'cancelled'`
+    return { status: 'unconfirmed' } as const
   }
 }
 
@@ -156,6 +233,14 @@ export async function reconcileStudioPayment(config: PesapalConfig, reference: s
   const outcome = await verifyPesapalPayment(config, trackingId, reference, payment.amount)
   if (!outcome) return null
   if (outcome === 'unpaid' || (payment.state === 'paid' && outcome !== 'reversed')) return payment
+  if (outcome === 'failed') {
+    if (await failStudioCheckout(id, trackingId)) {
+      await cancelPesapalCheckout(config, trackingId).catch(() => {
+        console.error('Pesapal did not confirm closing the failed checkout')
+      })
+    }
+    return readStudioPayment(id)
+  }
 
   const reviewNote = {
     completed: 'Pesapal payment arrived after the checkout hold ended or the booking status changed. Review before confirming.',

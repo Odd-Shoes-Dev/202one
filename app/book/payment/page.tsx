@@ -16,7 +16,7 @@ const dateFormat = new Intl.DateTimeFormat('en-UG', { timeZone: 'Africa/Kampala'
 const timeFormat = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Kampala', timeStyle: 'short' })
 
 export default async function PaymentPage({ searchParams }: {
-  searchParams: Promise<{ tx_ref?: string | string[] }>
+  searchParams: Promise<{ tx_ref?: string | string[]; closed?: string | string[] }>
 }) {
   const params = await searchParams
   const reference = typeof params.tx_ref === 'string' ? params.tx_ref : ''
@@ -35,13 +35,15 @@ export default async function PaymentPage({ searchParams }: {
   const query = new URLSearchParams({ tx_ref: reference })
   const testPayment = payment ? payment.pesapal_environment !== 'live' : config?.environment === 'sandbox'
   const paymentLabel = testPayment ? 'Test payment' : 'Payment'
+  const bookingCancelled = payment?.booking_status === 'cancelled'
+  const paymentFailed = payment?.booking_status === 'failed'
   const canCheck = id && config && (unavailable || (payment?.pesapal_environment === config.environment && payment.state === 'pending' && payment.pesapal_tracking_id))
 
   return (
     <SitePage title="Booking payment" image="booking" description="Your studio booking payment status and package details.">
       <section className={styles.checkout} aria-labelledby="payment-heading">
         <div className={styles.receipt}>
-          {testPayment && <p className={styles.notice}>{payment?.pesapal_environment === null ? 'Earlier test checkout' : 'Pesapal sandbox'} · Sample rates</p>}
+          {testPayment && <p className={styles.notice}>{payment?.pesapal_environment === null ? 'Earlier test checkout' : 'Test checkout'} · Sample rates</p>}
           {!payment ? (
             <h2 id="payment-heading">{unavailable ? 'Payment status is temporarily unavailable' : 'Payment reference not found'}</h2>
           ) : (
@@ -49,11 +51,15 @@ export default async function PaymentPage({ searchParams }: {
               <h2 id="payment-heading">{payment.state === 'paid'
                 ? payment.booking_status === 'confirmed' ? testPayment ? 'Test booking confirmed' : 'Booking confirmed' : `${paymentLabel} recorded`
                 : payment.state === 'review' ? `${paymentLabel} under review`
-                  : payment.expired || payment.booking_status !== 'pending' ? 'Checkout hold ended' : 'Waiting for payment verification'}</h2>
+                  : bookingCancelled ? params.closed === 'timeout' ? 'Payment timed out' : 'Booking cancelled'
+                    : paymentFailed ? `${paymentLabel} unsuccessful`
+                      : payment.expired || payment.booking_status !== 'pending' ? 'Checkout hold ended' : 'Waiting for payment verification'}</h2>
               {payment.state === 'review' && <p>The studio needs to review this payment. Keep the reference below.</p>}
-              {payment.state === 'pending' && <p>{payment.expired || payment.booking_status !== 'pending'
-                ? 'If you already paid, keep your reference and contact the studio if your payment is still unconfirmed.'
-                : 'Payment can take a moment to confirm. Check the status before trying another checkout.'}</p>}
+              {payment.state === 'pending' && <p>{bookingCancelled || paymentFailed
+                ? 'This checkout ended without a confirmed payment. The booking time has been released.'
+                : payment.expired || payment.booking_status !== 'pending'
+                  ? 'If you already paid, keep your reference and contact the studio if your payment is still unconfirmed.'
+                  : 'Payment can take a moment to confirm. Check the status before trying another checkout.'}</p>}
               <dl>
                 <dt>Reference</dt><dd>{reference}</dd>
                 <dt>Schedule</dt><dd>{dateFormat.format(new Date(payment.starts_at))} · {timeFormat.format(new Date(payment.starts_at))}–{timeFormat.format(new Date(payment.ends_at))} EAT</dd>

@@ -40,7 +40,7 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     const lines = quoteLines(quote)
     const date = String(data.get('date') ?? '')
     const start = Number(data.get('start'))
-    if (tier !== quote.tier || Number(hours) !== quote.hours || !lines.length || !isBookableTime({ date, start, hours: quote.hours })) {
+    if (!quote.tier || tier !== quote.tier || Number(hours) !== quote.hours || !lines.length || !isBookableTime({ date, start, hours: quote.hours })) {
       return { status: 'error', message: 'Go back and choose a valid package, date, and time.' }
     }
     details.push(

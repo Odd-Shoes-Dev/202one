@@ -24,20 +24,22 @@ export const durationOptions = [1, 2, 3, 4, 5, 6, 7, 8]
 export type StudioPlan = keyof typeof plans
 export type StudioAddon = keyof typeof addons
 export type QuoteOptions = { tier: StudioPlan; hours: number; extras: StudioAddon[] }
+export type QuoteSelection = Omit<QuoteOptions, 'tier'> & { tier: StudioPlan | null }
 type QuoteQuery = { tier?: string | string[]; hours?: string | string[]; extras?: string | string[] }
 
-export function readQuote({ tier, hours, extras }: QuoteQuery): QuoteOptions {
-  const studioPlan = typeof tier === 'string' && Object.hasOwn(plans, tier) ? tier as StudioPlan : 'space'
+export function readQuote({ tier, hours, extras }: QuoteQuery): QuoteSelection {
+  const studioPlan = typeof tier === 'string' && Object.hasOwn(plans, tier) ? tier as StudioPlan : null
   const duration = typeof hours === 'string' ? Number(hours) : 1
   const selected = typeof extras === 'string' ? extras.split(',') : []
   return {
     tier: studioPlan,
     hours: durationOptions.includes(duration) ? duration : 1,
-    extras: [...new Set(selected)].filter((id): id is StudioAddon => Object.hasOwn(addons, id)),
+    extras: studioPlan ? [...new Set(selected)].filter((id): id is StudioAddon => Object.hasOwn(addons, id)) : [],
   }
 }
 
-export function quoteLines({ tier, hours, extras }: QuoteOptions) {
+export function quoteLines({ tier, hours, extras }: QuoteSelection) {
+  if (!tier) return []
   const plan = plans[tier]
   const studio = plan.hourly ? [{ title: `${plan.title} × ${hours} ${hours === 1 ? 'hour' : 'hours'}`, amount: plan.hourly * hours }] : []
   return studio.concat(extras.map((id) => ({ title: addons[id].title, amount: addons[id].price })))

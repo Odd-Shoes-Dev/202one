@@ -25,6 +25,6 @@ Use the production Neon database, apply migration `009`, and register the produc
 
 When payment settings are missing, the booking page accepts booking enquiries. To test the payment flow, configure Pesapal sandbox checkout.
 
-The checkout holds a slot for up to 15 minutes. Payments verified after the hold ends, amount or currency mismatches, and reversals appear for studio review in the receipt and the booking’s admin notes. Review any outstanding Flutterwave test checkouts before switching providers. Previous records will remain visible in Admin and on their receipt links.
+The checkout holds a slot for up to two minutes. The payment window asks Pesapal to cancel the order when the customer clicks Cancel payment or the countdown ends. If the customer closes the page, the booking hold still expires in the database. Payments verified after the hold ends, amount or currency mismatches, and reversals appear for studio review in the receipt and the booking’s admin notes. Review any outstanding Flutterwave test checkouts before switching providers. Previous records will remain visible in Admin and on their receipt links.
 
 [Pesapal API 3.0 reference](https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/api-reference) · [Transaction verification and IPN responses](https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/gettransactionstatus)

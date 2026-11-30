@@ -14,7 +14,7 @@ export type PesapalConfig = {
   siteOrigin: string
   apiBase: string
 }
-export const checkoutMinutes = 15
+export const checkoutMinutes = 2
 
 export function readPesapalTrackingId(value: unknown) {
   return typeof value === 'string' && /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value)
@@ -140,9 +140,15 @@ export async function verifyPesapalPayment(config: PesapalConfig, trackingId: st
     case '3':
       return 'reversed'
     case '0':
-    case '2':
       return 'unpaid'
+    case '2':
+      return 'failed'
     default:
       throw new Error('Unknown Pesapal payment status')
   }
+}
+
+export async function cancelPesapalCheckout(config: PesapalConfig, trackingId: string) {
+  const token = await requestToken(config)
+  await request(config, 'Transactions/CancelOrder', { token, body: { order_tracking_id: trackingId } })
 }

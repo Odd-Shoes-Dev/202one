@@ -5,9 +5,11 @@ import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import { openStudioCheckout } from '@/app/book/payment-action'
 import type { PesapalEnvironment } from '@/lib/pesapal'
-import { addons, bookingHref, durationOptions, plans, quoteLines, studioDeposit, ugx, type QuoteOptions, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
+import type { StudioPaymentWindow } from '@/lib/studio-payments'
+import { addons, bookingHref, durationOptions, plans, quoteLines, studioDeposit, ugx, type QuoteSelection, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import ContactForm from './ContactForm'
+import StudioPaymentDialog from './StudioPaymentDialog'
 import StudioPlanIcon from './StudioPlanIcon'
 import site from './Site.module.css'
 import styles from './StudioCheckout.module.css'
@@ -16,7 +18,7 @@ const startHours = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 export default function StudioCheckout({
   initial, pricing = false, paymentMode,
-}: { initial: QuoteOptions; pricing?: boolean; paymentMode?: PesapalEnvironment }) {
+}: { initial: QuoteSelection; pricing?: boolean; paymentMode?: PesapalEnvironment }) {
   const [quote, setQuote] = useState(initial)
   const [step, setStep] = useState(0)
   const [date, setDate] = useState('')
@@ -25,14 +27,15 @@ export default function StudioCheckout({
   const [error, setError] = useState('')
   const [paymentStatusHref, setPaymentStatusHref] = useState('')
   const [paying, setPaying] = useState(false)
+  const [paymentWindow, setPaymentWindow] = useState<StudioPaymentWindow | null>(null)
   const checkoutLock = useRef(false)
   const attempt = useRef<{ id: string; details: string } | null>(null)
   const heading = useRef<HTMLDivElement>(null)
   const checkoutAvailable = Boolean(paymentMode)
   const steps = ['Build package', checkoutAvailable ? 'Choose time' : 'Preferred time', checkoutAvailable ? 'Checkout' : 'Request booking']
   const lines = quoteLines(quote)
+  const selectedQuote = quote.tier ? { ...quote, tier: quote.tier } : null
   const total = lines.reduce((sum, line) => sum + line.amount, 0)
-  const amount = deposit ? Math.min(studioDeposit, total) : total
   const slot = { date, start: Number(start), hours: quote.hours }
   const chosenTimeAvailable = isBookableTime(slot)
 
@@ -61,7 +64,7 @@ export default function StudioCheckout({
 
   async function checkout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (checkoutLock.current || !total || !checkoutAvailable) return
+    if (checkoutLock.current || paymentWindow || !selectedQuote || !total || !checkoutAvailable) return
     checkoutLock.current = true
     setPaying(true)
     setError('')
@@ -75,7 +78,11 @@ export default function StudioCheckout({
       if (attempt.current?.details !== details) {
         attempt.current = { id: crypto.randomUUID(), details }
       }
-      const result = await openStudioCheckout({ id: attempt.current.id, quote, date, start: slot.start, deposit, name, email })
+      const result = await openStudioCheckout({ id: attempt.current.id, quote: selectedQuote, date, start: slot.start, deposit, name, email })
+      if ('paymentWindow' in result) {
+        setPaymentWindow(result.paymentWindow)
+        return
+      }
       if ('url' in result) {
         window.location.assign(result.url)
         return
@@ -89,15 +96,15 @@ export default function StudioCheckout({
         heading.current?.focus()
       }
     } catch {
-      setError('Pesapal checkout could not be opened. Please try again.')
+      setError('Could not open the payment window. Please try again.')
     } finally {
       checkoutLock.current = false
       setPaying(false)
     }
   }
 
-  const nextAction = pricing && total > 0 ? (
-    <Link className={`${styles.primary} ${site.iconLabel}`} href={bookingHref(quote)}>
+  const nextAction = pricing && selectedQuote && total > 0 ? (
+    <Link className={`${styles.primary} ${site.iconLabel}`} href={bookingHref(selectedQuote)}>
       Continue to booking <ArrowRight aria-hidden="true" />
     </Link>
   ) : (
@@ -110,7 +117,7 @@ export default function StudioCheckout({
   return (
     <section id="booking-flow" className={styles.checkout} aria-labelledby="checkout-heading">
       <header ref={heading} tabIndex={-1} className={styles.heading}>
-        {paymentMode === 'sandbox' && <p className={styles.notice}>Pesapal sandbox · Sample rates</p>}
+        {paymentMode === 'sandbox' && <p className={styles.notice}>Test checkout · Sample rates</p>}
         {!pricing && !checkoutAvailable && <p className={styles.notice}>Request a booking and the studio will confirm availability by email.</p>}
         <h2 id="checkout-heading">{pricing ? 'Build your price' : steps[step]}</h2>
         {!pricing && (
@@ -143,11 +150,11 @@ export default function StudioCheckout({
               </fieldset>
               <label className={styles.duration}>
                 <span>{quote.tier === 'services' ? 'Booking window' : 'Studio time'}</span>
-                <select value={quote.hours} onChange={(event) => { setQuote({ ...quote, hours: Number(event.target.value) }); setStart('') }}>
+                <select disabled={!selectedQuote} value={quote.hours} onChange={(event) => { setQuote({ ...quote, hours: Number(event.target.value) }); setStart('') }}>
                   {durationOptions.map((hours) => <option key={hours} value={hours}>{hours} {hours === 1 ? 'hour' : 'hours'}</option>)}
                 </select>
               </label>
-              <fieldset className={styles.fieldset}>
+              <fieldset className={styles.fieldset} disabled={!selectedQuote}>
                 <legend>{quote.tier === 'services' ? 'Choose your services' : 'Add creative services'}</legend>
                 <div className={styles.addonGrid}>
                   {Object.entries(addons).map(([id, addon]) => (
@@ -190,10 +197,10 @@ export default function StudioCheckout({
             </form>
           )}
 
-          {step === 2 && !checkoutAvailable && (
+          {step === 2 && selectedQuote && !checkoutAvailable && (
             <div className={styles.form}>
               <p>{date} · {studioTime(slot.start)}–{studioTime(slot.start + slot.hours)} EAT</p>
-              <ContactForm booking={{ quote, date, start: slot.start }} />
+              <ContactForm booking={{ quote: selectedQuote, date, start: slot.start }} />
               <div className={styles.buttons}>
                 <button type="button" className={styles.secondary} onClick={() => changeStep(1)}>Change time</button>
               </div>
@@ -208,7 +215,7 @@ export default function StudioCheckout({
                 <label><span>Customer name</span><input name="customer" autoComplete="name" required maxLength={100} placeholder={paymentMode === 'live' ? 'Your name' : 'Demo customer'} /></label>
                 <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} placeholder={paymentMode === 'live' ? 'you@example.com' : 'demo@example.com'} /></label>
               </div>
-              <p>{paymentMode === 'live' ? 'Choose an available payment method on Pesapal.' : 'Use sample details to try Pesapal’s test checkout.'}</p>
+              {paymentMode === 'sandbox' && <p>Use sample details for this test checkout.</p>}
               <label>
                 <span>Amount to pay</span>
                 <select value={deposit ? 'deposit' : 'full'} onChange={(event) => setDeposit(event.target.value === 'deposit')}>
@@ -221,7 +228,7 @@ export default function StudioCheckout({
               <div className={styles.buttons}>
                 <button type="button" className={styles.secondary} disabled={paying} onClick={() => changeStep(1)}>Back</button>
                 <button type="submit" className={styles.primary} disabled={paying || !chosenTimeAvailable}>
-                  {paying ? 'Opening Pesapal…' : `Continue to Pesapal · ${ugx(amount)}`}
+                  {paying ? 'Opening payment…' : 'Continue to payment'}
                 </button>
               </div>
               {!chosenTimeAvailable && <p role="status">This time is no longer available. Go back to choose another slot.</p>}
@@ -232,21 +239,23 @@ export default function StudioCheckout({
         <aside className={styles.summary} aria-label="Package summary">
           <h3 className={site.iconLabel}><ClipboardList aria-hidden="true" /> Your package</h3>
           {quote.tier === 'services' && <p>{quote.hours} {quote.hours === 1 ? 'hour' : 'hours'} reserved for scheduling</p>}
-          <dl aria-live="polite">
+          {selectedQuote && <dl aria-live="polite">
             {lines.map(({ title, amount }) => <div key={title}><dt>{title}</dt><dd>{ugx(amount)}</dd></div>)}
             <div className={styles.total}><dt>{checkoutAvailable ? 'Package total' : 'Estimated total'}</dt><dd>{ugx(total)}</dd></div>
-            {step === 2 && deposit && <div><dt>Balance after deposit</dt><dd>{ugx(total - amount)}</dd></div>}
-          </dl>
-          {total === 0 && <p>Choose at least one service to continue.</p>}
+            {step === 2 && deposit && <div><dt>Balance after deposit</dt><dd>{ugx(total - Math.min(studioDeposit, total))}</dd></div>}
+          </dl>}
+          {!selectedQuote && <p>Choose a package to see the price.</p>}
+          {selectedQuote && total === 0 && <p>Choose at least one service to continue.</p>}
           {step === 0 && <div className={styles.desktopAction}>{nextAction}</div>}
         </aside>
         {step === 0 && (
           <div className={styles.mobileSummary}>
-            <p>Estimated total <strong>{ugx(total)}</strong></p>
+            {selectedQuote ? <p>Estimated total <strong>{ugx(total)}</strong></p> : <p>Choose a package to see the price.</p>}
             {nextAction}
           </div>
         )}
       </div>
+      {paymentWindow && <StudioPaymentDialog payment={paymentWindow} />}
     </section>
   )
 }

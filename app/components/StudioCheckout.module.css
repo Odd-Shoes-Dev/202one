@@ -193,3 +193,36 @@
   .mobileSummary p { color: var(--site-muted); font-size: .875rem; }
   .mobileSummary strong { display: block; color: var(--site-blue); font-size: 1rem; }
 }
+.paymentDialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(54rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--site-line);
+  background: var(--site-white);
+  color: var(--site-black);
+}
+.paymentDialog::backdrop { background: #080b16bd; }
+.paymentDialogHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: .8rem 1rem;
+  padding: .9rem 1rem;
+  border-bottom: 1px solid var(--site-line);
+}
+.paymentDialogHeader h2 { font-size: 1.35rem; line-height: 1.2; }
+.paymentDialogHeader p { color: var(--site-muted); max-width: 29rem; }
+.paymentDialogActions { display: flex; align-items: center; gap: .8rem; }
+.paymentDialogActions [role='timer'] { font-weight: 700; font-variant-numeric: tabular-nums; }
+.paymentFrame { display: block; width: 100%; height: min(68dvh, 36rem); border: 0; }
+.paymentDialogNotice { padding: 1rem; }
+.paymentDialogNotice a { display: inline-block; margin-top: .6rem; }
+
+@media (max-width: 36rem) {
+  .paymentDialog { width: calc(100% - 1rem); max-height: calc(100dvh - 1rem); }
+  .paymentFrame { height: 65dvh; }
+}
