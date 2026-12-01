@@ -75,15 +75,15 @@ export default function Home() {
         </div>
       </section>
       <FeaturedSession home />
-      <section id="work" className={`${styles.section} ${styles.container}`} aria-labelledby="home-work">
-        <div className={styles.sectionHeading}>
+      <section id="work" className={`${styles.container} ${styles.homeWork}`} aria-labelledby="home-work">
+        <div className={styles.homeWorkHeading}>
           <div>
             <h2 id="home-work">Creative services</h2>
             <p>Find the right people and services for each part of your project.</p>
           </div>
           <Link href="/work" className={styles.textLink}>View all services</Link>
         </div>
-        <WorkGrid />
+        <WorkGrid home />
       </section>
       <StudioLocation compact />
     </SitePage>

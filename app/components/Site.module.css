@@ -460,30 +460,37 @@
   font-variant-numeric: tabular-nums;
 }
 
-.studioRates {
+.studioRates,
+.homeWork {
   padding-block: clamp(1.75rem, 3.4vw, 3.25rem);
   background: var(--site-white);
   color: var(--site-black);
 }
 
 .studioRates,
-.studioRates * { border-radius: 0; }
+.studioRates *,
+.homeWork,
+.homeWork * { border-radius: 0; }
 
-.studioRates svg:global(.lucide) {
+.studioRates svg:global(.lucide),
+.homeWork svg:global(.lucide) {
   border-radius: 0;
   box-shadow: none;
 }
 
-.studioRatesHeading { margin-block-end: clamp(1rem, 2vw, 1.75rem); }
+.studioRatesHeading,
+.homeWorkHeading { margin-block-end: clamp(1rem, 2vw, 1.75rem); }
 
-.studioRatesHeading h2 {
+.studioRatesHeading h2,
+.homeWorkHeading h2 {
   font-family: var(--serif);
   font-size: clamp(2rem, 4.1vw, 3.75rem);
   line-height: 1.02;
   letter-spacing: -.045em;
 }
 
-.studioRatesHeading p {
+.studioRatesHeading p,
+.homeWorkHeading p {
   margin-block-start: .5rem;
   color: var(--site-muted);
   line-height: 1.45;
@@ -566,7 +573,8 @@
   white-space: nowrap;
 }
 
-.studioBookButton {
+.studioBookButton,
+.homeWorkAction {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -581,11 +589,15 @@
   transition: background-color .18s ease;
 }
 
-.studioBookButton svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
-.studioRates .studioBookButton:focus-visible { outline-color: var(--site-black); outline-offset: 3px; }
+.studioBookButton svg,
+.homeWorkAction svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
+.studioRates .studioBookButton:focus-visible,
+.homeWork .homeWorkCard:focus-visible,
+.homeWork .homeWorkHeading a:focus-visible { outline-color: var(--site-black); outline-offset: 3px; }
 
 @media (hover: hover) {
-  .studioBookButton:hover { background: var(--site-orange); }
+  .studioBookButton:hover,
+  .homeWorkCard:hover .homeWorkAction { background: var(--site-orange); }
 }
 
 @media (max-width: 59.999rem) {
@@ -593,12 +605,14 @@
 }
 
 @media (max-width: 42rem) {
-  .studioRates {
+  .studioRates,
+  .homeWork {
     padding-inline: clamp(.75rem, 3.75vw, 1rem);
     padding-block: 1.625rem;
   }
 
-  .studioRatesHeading p { font-size: .9375rem; }
+  .studioRatesHeading p,
+  .homeWorkHeading p { font-size: .9375rem; }
 
   .studioRateCards {
     grid-template-columns: minmax(0, 1fr);
@@ -632,6 +646,99 @@
   .studioCardPrice span { font-size: .75rem; }
   .studioBookButton { margin-inline-start: auto; padding-inline: .625rem; font-size: .875rem; }
   .studioBookButton svg { inline-size: 1rem; block-size: 1rem; }
+}
+
+.homeWorkHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .25rem 1.5rem;
+}
+
+.homeWorkHeading a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  text-decoration-color: var(--site-orange);
+}
+
+.homeWorkGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(.75rem, 1.5vw, 1.5rem);
+}
+
+.homeWorkCard {
+  --service-card-padding: clamp(.75rem, 1.4vw, 1.25rem);
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-inline-size: 0;
+  background: var(--site-white);
+  border: 1px solid #e5e5e5;
+}
+
+.homeWorkImage {
+  position: relative;
+  aspect-ratio: 2.15;
+  background: var(--site-paper);
+}
+
+.homeWorkImage img { object-fit: cover; }
+
+.homeWorkTitle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .625rem;
+  margin: var(--service-card-padding) var(--service-card-padding) .5rem;
+  font-size: clamp(1.0625rem, 1.55vw, 1.375rem);
+  line-height: 1.16;
+  letter-spacing: -.035em;
+}
+
+.homeWorkTitle .studioCardIcon {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+}
+
+.homeWorkTitle .studioCardIcon svg { inline-size: 1.125rem; block-size: 1.125rem; }
+.homeWorkTitle > span:last-child { padding-block-start: .32rem; overflow-wrap: anywhere; }
+
+.homeWorkCard > p {
+  margin-inline: var(--service-card-padding);
+  color: var(--site-muted);
+  font-size: .9375rem;
+  line-height: 1.45;
+}
+
+.homeWorkAction { margin: .875rem var(--service-card-padding) var(--service-card-padding); }
+.homeWorkCard:focus-visible .homeWorkAction { background: var(--site-orange); }
+
+@media (min-width: 30rem) {
+  .homeWorkGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  @supports (grid-template-rows: subgrid) {
+    .homeWorkCard {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+  }
+}
+
+@media (min-width: 66rem) {
+  .homeWorkGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 42rem) {
+  .homeWorkTitle { gap: .5rem; }
+  .homeWorkTitle .studioCardIcon { inline-size: 1.875rem; block-size: 1.875rem; }
+  .homeWorkTitle .studioCardIcon svg { inline-size: 1rem; block-size: 1rem; }
+  .homeWorkCard > p,
+  .homeWorkAction { font-size: .875rem; }
+  .homeWorkAction { margin-block-start: .75rem; padding-inline: .625rem; }
+  .homeWorkAction svg { inline-size: 1rem; block-size: 1rem; }
 }
 
 .featuredSession {
