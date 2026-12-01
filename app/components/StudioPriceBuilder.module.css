@@ -252,6 +252,7 @@
     z-index: 2;
     margin-inline: calc(-1 * var(--builder-gutter));
     padding: .5rem var(--builder-gutter) calc(.5rem + env(safe-area-inset-bottom, 0px));
+    padding-inline-end: var(--booking-shortcut-clearance);
     border-inline: 0;
     border-block-end: 0;
   }

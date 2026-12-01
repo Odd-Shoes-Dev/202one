@@ -11,6 +11,9 @@
   --site-line: #dedbd5;
   --site-nav-height: 4.75rem;
   --site-gutter: clamp(1rem, 2vw, 3rem);
+  --booking-shortcut-size: 48px;
+  --booking-shortcut-right: calc(.75rem + env(safe-area-inset-right, 0px));
+  --booking-shortcut-clearance: calc(var(--booking-shortcut-right) + var(--booking-shortcut-size) + .5rem);
   background: var(--site-white);
   color: var(--site-black);
   display: flex;
@@ -39,6 +42,30 @@
 }
 
 .skipLink:focus { transform: translateY(0); }
+
+.bookingShortcut {
+  position: fixed;
+  right: var(--booking-shortcut-right);
+  bottom: calc(.5rem + env(safe-area-inset-bottom, 0px));
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  inline-size: var(--booking-shortcut-size);
+  block-size: var(--booking-shortcut-size);
+  border-radius: 50%;
+  background: var(--site-orange);
+  color: var(--site-black);
+  transition: background-color .2s ease;
+}
+
+.bookingShortcut svg:global(.lucide) {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.bookingShortcut:is(:hover, :active, :focus-visible) { background: var(--site-orange-hover); }
 
 .container { padding-inline: var(--site-gutter); }
 

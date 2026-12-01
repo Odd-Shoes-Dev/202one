@@ -1,4 +1,6 @@
 import Image from 'next/image'
+import Link from 'next/link'
+import { CalendarCheck } from 'lucide-react'
 import type { ReactNode } from 'react'
 import Nav from './Nav'
 import Footer from './Footer'
@@ -49,6 +51,9 @@ export default function SitePage({
         {children}
       </main>
       <Footer />
+      <Link href="/book#booking-flow" className={styles.bookingShortcut} aria-label="Book the Studio">
+        <CalendarCheck strokeWidth={1.8} aria-hidden="true" />
+      </Link>
     </div>
   )
 }

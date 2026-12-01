@@ -1,4 +1,3 @@
-import { CalendarCheck } from 'lucide-react'
 import Link from 'next/link'
 import { categories } from '@/lib/portfolio'
 import FeedbackButton from './FeedbackButton'
@@ -42,9 +41,6 @@ export default function Footer() {
         </div>
         <p className={styles.copyright}>© 202One Studio</p>
       </div>
-      <Link href="/book#booking-flow" className={styles.bookingShortcut} aria-label="Book the Studio">
-        <CalendarCheck strokeWidth={1.8} aria-hidden="true" />
-      </Link>
     </footer>
   )
 }

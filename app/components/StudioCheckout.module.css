@@ -196,6 +196,7 @@
     justify-content: space-between;
     gap: .5rem .75rem;
     padding: .65rem .75rem max(.65rem, env(safe-area-inset-bottom));
+    padding-inline-end: max(.75rem, calc(var(--booking-shortcut-clearance) - var(--site-gutter)));
     background: var(--site-white);
     border: 1px solid var(--site-line);
     box-shadow: 0 -.25rem 1.25rem #0c0d1314;
