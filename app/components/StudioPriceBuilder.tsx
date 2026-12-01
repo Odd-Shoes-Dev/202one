@@ -109,7 +109,7 @@ export default function StudioPriceBuilder() {
         {quote.tier === 'services' && total === 0 && <p>Choose at least one service to continue.</p>}
       </section>
 
-      <div className={styles.bookingBar} data-booking-bar>
+      <div className={styles.bookingBar}>
         <dl>
           <dt>Estimated total</dt>
           <dd aria-live="polite" aria-atomic="true">{ugx(total)}</dd>

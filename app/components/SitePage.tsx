@@ -2,7 +2,6 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import Nav from './Nav'
 import Footer from './Footer'
-import FloatingActions from './FloatingActions'
 import styles from './Site.module.css'
 
 export type StudioImage = 'studio' | 'welcome' | 'film' | 'graphics' | 'audio' | 'events' | 'sessions' | 'community' | 'booking' | 'work' | 'rehearsal' | 'pricing' | 'about'
@@ -50,7 +49,6 @@ export default function SitePage({
         {children}
       </main>
       <Footer />
-      <FloatingActions />
     </div>
   )
 }

@@ -1,11 +1,12 @@
 .footer {
+  position: relative;
   background: var(--site-black);
   color: var(--site-white);
   border-top: 1px solid #ffffff24;
 }
 
-.inner { padding: 3.5rem var(--site-gutter) calc(.85rem + env(safe-area-inset-bottom)); }
-.top { display: grid; grid-template-columns: .9fr 1.5fr; gap: 2.5rem; padding-bottom: 2.75rem; }
+.inner { padding: clamp(1.75rem, 3vw, 2.5rem) var(--site-gutter) env(safe-area-inset-bottom, 0px); }
+.top { display: grid; grid-template-columns: .9fr 1.5fr; gap: clamp(1.25rem, 3vw, 2.5rem); padding-bottom: 1.5rem; }
 .identity { display: grid; align-content: start; justify-items: start; gap: .375rem; }
 .logo { font-family: var(--font-wordmark, Arial, sans-serif); color: white; font-size: 2.375rem; font-weight: 700; letter-spacing: -.085em; line-height: 1; margin-bottom: .75rem; }
 .logo span { color: var(--site-orange); }
@@ -15,7 +16,39 @@
 .links h2 { color: white; font-size: 1rem; font-weight: 700; margin-bottom: .3rem; }
 .links a { font-weight: 500; }
 .links a:hover { color: var(--site-orange); text-decoration: underline; text-underline-offset: .2em; }
-.copyright { border-top: 1px solid #ffffff24; padding-top: 1.3rem; }
+.copyright { border-top: 1px solid #ffffff24; padding-block: 1.0625rem; }
+
+.bookingShortcut {
+  position: absolute;
+  inset-inline-end: calc(var(--site-gutter) + env(safe-area-inset-right, 0px));
+  inset-block-end: calc(.25rem + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 50%;
+  background: var(--site-orange);
+  color: var(--site-black);
+}
+
+.bookingShortcut svg:global(.lucide) {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.bookingShortcut:is(:hover, :focus-visible) { background: var(--site-orange-hover); }
+.bookingShortcut:focus-visible { outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bookingShortcut { transition: scale .24s ease, background-color .24s ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .bookingShortcut:hover { scale: 1.08; }
+  }
+  .bookingShortcut:active { scale: .95; }
+}
+
 @media (max-width: 46rem) {
   .top { grid-template-columns: 1fr; }
   .links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; }
