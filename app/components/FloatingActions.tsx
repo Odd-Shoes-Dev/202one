@@ -79,7 +79,7 @@ export function FeedbackButton() {
 
 export default function FloatingActions() {
   const pathname = usePathname()
-  if (pathname === '/book' || pathname.startsWith('/book/') || pathname === '/pricing') return null
+  if (pathname === '/book' || pathname.startsWith('/book/') || pathname === '/pricing' || pathname === '/contact') return null
 
   return (
     <div className={styles.actions} role="group" aria-label="Booking shortcut">

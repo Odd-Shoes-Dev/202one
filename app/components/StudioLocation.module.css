@@ -1,9 +1,4 @@
-.location {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
+.location { --contact-map-height: clamp(22rem, 33vw, 29rem); }
 
 .map {
   display: block;
@@ -12,28 +7,67 @@
   background: #e5e9e0;
 }
 
-.location .map {
-  flex: 1;
-  min-height: clamp(18rem, 30vw, 27rem);
-}
+.location .map { block-size: var(--contact-map-height); }
+.mapPanel { position: relative; }
 
 .mapActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: .25rem 1rem;
+  gap: .625rem 1rem;
+  margin-block-start: .875rem;
 }
 
-.mapActions a {
+.address {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
+  gap: .625rem;
+  color: var(--site-black);
+  font-size: .9375rem;
+  line-height: 1.35;
 }
 
-.coordinates {
-  color: var(--site-muted);
-  font-variant-numeric: tabular-nums;
+.address svg { inline-size: 1.25rem; block-size: 1.25rem; }
+.address > span { display: grid; gap: .125rem; }
+.address span span { color: var(--site-muted); font-size: .875rem; }
+
+.mapLink {
+  display: inline-flex;
+  align-items: center;
+  gap: .625rem;
+  inline-size: fit-content;
+  min-block-size: 2.75rem;
+  padding: .625rem 1rem;
+  border: 1px solid var(--site-black);
+  color: var(--site-black);
+  font-size: .875rem;
+  font-weight: 600;
+  transition: background-color .2s ease, border-color .2s ease;
+}
+
+.mapLink svg { inline-size: 1rem; block-size: 1rem; }
+.mapLink:hover { border-color: var(--site-orange-hover); background: var(--site-orange-hover); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 70%) {
+    .mapPanel::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 auto;
+      block-size: var(--contact-map-height);
+      background: var(--site-white);
+      pointer-events: none;
+      animation: map-entrance linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+
+@keyframes map-entrance {
+  from { opacity: .15; }
+  to { opacity: 0; }
 }
 
 .compact {
@@ -82,6 +116,7 @@
 }
 
 @media (max-width: 48rem) {
+  .location { --contact-map-height: 17.5rem; }
   .compact { grid-template-columns: 1fr; }
   .compact .map { min-height: 12.5rem; }
 }

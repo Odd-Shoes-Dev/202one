@@ -1,16 +1,20 @@
-.form {
+.form,
+.enquiry {
   display: grid;
   gap: .85rem;
   align-content: start;
   min-width: 0;
+}
+
+.form {
   padding: clamp(1rem, 3vw, 2rem);
   background: var(--site-paper);
   border-top: 3px solid var(--site-ink);
 }
 
 .form h3 { font-size: 1.45rem; line-height: 1.2; }
-.form p { color: var(--site-muted); }
-.form label { display: grid; gap: .3rem; font-weight: 700; }
+.form p, .enquiry p { color: var(--site-muted); }
+.form label, .enquiry label { display: grid; gap: .3rem; font-weight: 700; }
 .form input, .form select, .form textarea {
   width: 100%;
   min-width: 0;
@@ -33,8 +37,8 @@
   cursor: pointer;
 }
 .form button:hover:not(:disabled) { background: var(--site-orange-hover); }
-.form button:disabled { cursor: default; opacity: .65; }
-.form .error { color: #952c14; font-weight: 600; }
+.form button:disabled, .enquiry button:disabled { cursor: default; opacity: .65; }
+.form .error, .enquiry .error { color: #952c14; font-weight: 600; }
 .status {
   padding: 1rem;
   border-top: 3px solid var(--site-ink);
@@ -42,3 +46,39 @@
   color: var(--site-ink);
   font-weight: 700;
 }
+
+.enquiry { gap: .75rem; }
+
+.enquiry h3 {
+  font-size: 1.125rem;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+.enquiry h3 + p { margin-block-start: -.4rem; }
+.enquiry label { min-inline-size: 0; font-size: .9375rem; font-weight: 600; }
+
+.enquiry :is(input, select, textarea) {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 2.875rem;
+  padding: .625rem .75rem;
+  border: 1px solid #d8d8d8;
+  border-radius: 0;
+  background: var(--site-white);
+  color: var(--site-black);
+  font: 400 1rem/1.35 var(--sans);
+  transition: border-color .2s ease, outline-color .2s ease;
+}
+
+.enquiry :is(input, textarea)::placeholder { color: #626060; opacity: 1; }
+
+.enquiry :is(input, select, textarea):focus {
+  border-color: var(--site-orange);
+  outline: 1px solid var(--site-orange);
+  outline-offset: 0;
+}
+
+.enquiry textarea { resize: vertical; }
+.enquiry button { justify-self: start; font-family: inherit; cursor: pointer; }
+.enquiryStatus { color: var(--site-black); font-weight: 600; }
