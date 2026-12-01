@@ -1,20 +1,21 @@
 'use client'
 
-import { CalendarDays, ChevronDown } from 'lucide-react'
+import { ArrowUpRight, CalendarDays, ChevronDown, DoorOpen, GraduationCap, PartyPopper, SlidersHorizontal } from 'lucide-react'
 import Link from 'next/link'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import styles from './Site.module.css'
 
 const options = [
-  { href: '/book', label: 'Studio Space' },
-  { href: '/work', label: 'Studio Services' },
-  { href: '/events', label: 'Events' },
-  { href: '/learn', label: 'Learn from Us' },
+  { href: '/book', label: 'Studio Space', description: 'Rehearse or record', icon: DoorOpen },
+  { href: '/work', label: 'Studio Services', description: 'Explore creative services', icon: SlidersHorizontal },
+  { href: '/events', label: 'Events', description: 'Find event coverage', icon: PartyPopper },
+  { href: '/learn', label: 'Learn from Us', description: 'Browse training packages', icon: GraduationCap },
 ]
 
 export default function BookMenu() {
   const menu = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
+  const menuId = useId()
 
   useEffect(() => {
     function closeOutside(event: PointerEvent) {
@@ -43,14 +44,24 @@ export default function BookMenu() {
         }
       }}
     >
-      <summary ref={trigger} className={`${styles.primaryButton} ${styles.iconLabel}`}>
-        <CalendarDays aria-hidden="true" /> Book <ChevronDown aria-hidden="true" />
+      <summary ref={trigger} className={`${styles.primaryButton} ${styles.iconLabel} ${styles.bookTrigger}`}>
+        <CalendarDays aria-hidden="true" /> Book <ChevronDown className={styles.bookChevron} aria-hidden="true" />
       </summary>
-      <ul>
-        {options.map(({ href, label }) => (
+      <ul className={styles.bookOptions}>
+        {options.map(({ href, label, description, icon: Icon }, index) => (
           <li key={href}>
-            <Link href={href} onClick={() => { if (menu.current) menu.current.open = false }}>
-              {label}
+            <Link
+              href={href}
+              aria-labelledby={`${menuId}-label-${index}`}
+              aria-describedby={`${menuId}-description-${index}`}
+              onClick={() => { if (menu.current) menu.current.open = false }}
+            >
+              <span className={styles.bookOptionIcon}><Icon aria-hidden="true" /></span>
+              <span className={styles.bookOptionCopy}>
+                <strong id={`${menuId}-label-${index}`}>{label}</strong>
+                <small id={`${menuId}-description-${index}`}>{description}</small>
+              </span>
+              <ArrowUpRight className={styles.bookOptionArrow} aria-hidden="true" />
             </Link>
           </li>
         ))}
