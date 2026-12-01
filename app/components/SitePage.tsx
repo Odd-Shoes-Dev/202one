@@ -17,19 +17,20 @@ interface SitePageProps {
   description: string
   image: StudioImage
   home?: boolean
+  heroClassName?: string
   actions?: ReactNode
   children: ReactNode
 }
 
 export default function SitePage({
-  title, highlight, description, image, home, actions, children,
+  title, highlight, description, image, home, heroClassName, actions, children,
 }: SitePageProps) {
   return (
     <div className={styles.site}>
       <a className={styles.skipLink} href="#main-content">Skip to content</a>
       <Nav />
       <main id="main-content" tabIndex={-1}>
-        <section className={home ? `${styles.hero} ${styles.heroHome}` : styles.hero}>
+        <section className={[styles.hero, home && styles.heroHome, heroClassName].filter(Boolean).join(' ')}>
           <Image className={styles.heroImage} src={studioImage(image)} alt="" fill preload unoptimized />
           <div className={styles.heroContent}>
             {home && <p className={styles.heroLocation}>202One Studio <span aria-hidden="true">·</span> Mbarara, Uganda</p>}
