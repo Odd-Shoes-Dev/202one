@@ -341,46 +341,6 @@
 .workCard:hover h3 { color: var(--site-ink); }
 .workCard p { color: var(--site-muted); margin-top: .35rem; }
 
-.sectionNav { background: var(--site-black); color: var(--site-white); }
-.sectionNav nav { display: flex; flex-wrap: wrap; align-items: center; column-gap: clamp(1rem, 4vw, 2.6rem); padding-block: .55rem; }
-.sectionNav a { display: inline-block; padding: .55rem 0; font-size: .9375rem; font-weight: 600; }
-.sectionNav a:hover { color: var(--site-orange); text-decoration: underline; text-underline-offset: .25em; }
-.sectionNav .sectionBack { color: var(--site-orange); border-right: 1px solid #ffffff32; padding-inline-end: 1.25rem; }
-
-.sectionList { border-top: 1px solid var(--site-line); }
-.workSection {
-  display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.5fr);
-  gap: .75rem 2rem;
-  padding-block: clamp(1.8rem, 4vw, 2.85rem);
-  border-bottom: 1px solid var(--site-line);
-  scroll-margin-top: 1rem;
-}
-
-.workSection h2 {
-  font-size: clamp(1.48rem, 3vw, 2.4rem);
-  border-inline-start: 4px solid var(--site-orange);
-  padding-inline-start: 1rem;
-  align-self: start;
-  line-height: 1.12;
-  letter-spacing: -.05em;
-}
-
-.workSection:target h2 { color: var(--site-ink); }
-.sectionDetail { min-width: 0; }
-.sectionDetail > p { color: var(--site-muted); font-size: 1.0625rem; max-width: 42rem; }
-.sectionDetail > .textLink { display: inline-block; margin-top: .7rem; }
-
-.project { margin-top: 1.25rem; padding: clamp(1rem, 3vw, 1.5rem); background: var(--site-paper); }
-.project h3 { font-size: 1.375rem; letter-spacing: -.03em; }
-.project p { margin-top: .35rem; color: var(--site-muted); }
-.project video, .project audio { display: block; width: 100%; margin-top: 1rem; }
-.project video { max-height: 30rem; background: var(--site-black); }
-.project details { margin-top: .7rem; }
-.project summary { cursor: pointer; font-weight: 600; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .75rem; margin-top: 1rem; }
-.gallery img { width: 100%; height: auto; align-self: start; }
-
 .copy h2 { max-width: 20ch; }
 .copy p + p { margin-top: 1rem; }
 .copy .darkButton, .copy .textLink { margin-top: 1.25rem; }
@@ -455,7 +415,7 @@
   }
   .heroLocation { letter-spacing: .095em; }
   .sectionHeading { flex-wrap: wrap; align-items: start; }
-  .workGrid, .workSection { grid-template-columns: 1fr; }
+  .workGrid { grid-template-columns: 1fr; }
   .workImage { aspect-ratio: 1.9; }
 }
 
