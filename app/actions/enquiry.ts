@@ -2,8 +2,9 @@
 
 import { db } from '@/lib/adapters/db'
 import { readEventItems } from '@/lib/event-quote'
-import { isBookableTime, studioTime } from '@/lib/studio-schedule'
+import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, ugx } from '@/lib/studio-quote'
+import { findTrainingPackage } from '@/lib/training'
 import type { FeedbackState } from './feedback'
 
 const subjects = ['Studio booking', 'Student project', 'Creative services', 'Studio visit'] as const
@@ -16,6 +17,7 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   const subject = subjects.find((item) => item === data.get('subject'))
   const booking = data.get('kind') === 'booking'
   const event = data.get('kind') === 'event'
+  const training = data.get('kind') === 'training'
 
   if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
     return { status: 'error', message: 'Refresh the page and try again.' }
@@ -23,12 +25,15 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   if (!name || name.length > 100 || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { status: 'error', message: 'Enter your name and a valid reply email.' }
   }
-  if (notes.length > 1000 || (!booking && !event && (!subject || !notes))) {
-    return { status: 'error', message: 'Choose a topic and enter a message of up to 1,000 characters.' }
+  if (notes.length > 1000 || (!booking && !event && !training && (!subject || !notes))) {
+    return {
+      status: 'error',
+      message: training ? 'Enter learning goals of up to 1,000 characters.' : 'Choose a topic and enter a message of up to 1,000 characters.',
+    }
   }
 
   const details = [
-    booking ? 'Booking enquiry' : event ? 'Event package enquiry' : `Studio enquiry · ${subject}`,
+    training ? 'Training booking request' : booking ? 'Booking enquiry' : event ? 'Event package enquiry' : `Studio enquiry · ${subject}`,
     `Name: ${name.replace(/\s+/g, ' ')}`,
     `Reply to: ${email}`,
   ]
@@ -60,6 +65,21 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     )
   }
 
+  if (training) {
+    const trainingPackage = findTrainingPackage(data.get('trainingPackage'))
+    if (!trainingPackage) return { status: 'error', message: 'Choose a training package.' }
+
+    const date = String(data.get('trainingDate') ?? '')
+    const time = String(data.get('trainingTime') ?? '')
+    const timestamp = Date.parse(`${date}T${time}:00+03:00`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)
+      || !Number.isFinite(timestamp) || timestamp <= Date.now() || studioToday(timestamp) !== date) {
+      return { status: 'error', message: 'Choose a valid future date and time in East Africa Time.' }
+    }
+
+    details.push(`Training package: ${trainingPackage.title}`, `Preferred time: ${date} · ${time} EAT`)
+  }
+
   if (notes) details.push('', notes)
   const message = details.join('\n')
   if (message.length > 2000) {
@@ -70,11 +90,13 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     await db.saveFeedback(id, message)
     return {
       status: 'success',
-      message: booking
-        ? 'Your booking request was sent. The studio will reply by email to confirm availability.'
-        : event
-          ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
-          : 'Your enquiry was sent. The studio will reply by email.',
+      message: training
+        ? 'Your training request was sent. The studio will reply by email to confirm availability and fees.'
+        : booking
+          ? 'Your booking request was sent. The studio will reply by email to confirm availability.'
+          : event
+            ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
+            : 'Your enquiry was sent. The studio will reply by email.',
     }
   } catch (error) {
     console.error('[submitEnquiry] Unable to save enquiry', error instanceof Error ? error.name : '')

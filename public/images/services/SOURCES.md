@@ -15,3 +15,5 @@ These photos are used under the [Pexels license](https://www.pexels.com/license/
 | `wedding-basic.webp` | [Wedding rings and bouquet](https://www.pexels.com/photo/romantic-wedding-moment-with-rings-and-bouquet-34029765/) |
 | `wedding-standard.webp` | [Rustic reception](https://www.pexels.com/photo/rustic-outdoor-wedding-reception-table-decor-30539610/) |
 | `wedding-platinum.webp` | [Reception with floral decor](https://www.pexels.com/photo/elegant-outdoor-wedding-reception-with-floral-decor-37710436/) |
+| `../training/music-learning.webp` | [Acoustic guitar player by James Collington](https://www.pexels.com/photo/close-up-of-acoustic-guitar-player-performing-30073781/) |
+| `../training/software-development.webp` | [Programming code on a laptop by Nemuel Sereti](https://www.pexels.com/photo/programming-code-on-laptop-screen-6424590/) |
