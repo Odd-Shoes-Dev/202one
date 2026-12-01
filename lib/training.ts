@@ -88,3 +88,33 @@ export const trainingPackages: TrainingPackage[] = [
 export function findTrainingPackage(slug: unknown) {
   return trainingPackages.find((training) => training.slug === slug)
 }
+
+export type TrainingCard = Pick<TrainingPackage, 'slug' | 'title' | 'description' | 'image' | 'imageAlt'>
+
+export const trainingGroups = [
+  {
+    slug: 'music-sound-engineering',
+    title: 'Music & Sound Engineering',
+    description: 'Build practical skills in music, recording, mixing and sound production.',
+    image: '/images/studio/audio.webp',
+    imageAlt: 'A producer working at an audio mixing console',
+    courses: ['music-learning', 'music-production'],
+  },
+  {
+    slug: 'digital-media-production',
+    title: 'Digital Media Production',
+    description: 'Learn photography, filming, video editing and digital storytelling.',
+    image: '/images/home/film.webp',
+    imageAlt: 'A camera operator adjusting a cinema camera',
+    courses: ['photography-videography', 'video-editing-content-creation'],
+  },
+] satisfies Array<TrainingCard & { courses: string[] }>
+
+export const trainingCatalog: TrainingCard[] = [
+  ...trainingGroups,
+  ...trainingPackages.filter(({ slug }) => slug === 'coding-software-development' || slug === 'graphic-design'),
+]
+
+export function findTrainingGroup(slug: string) {
+  return trainingGroups.find((group) => group.slug === slug)
+}

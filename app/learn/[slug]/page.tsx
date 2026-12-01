@@ -6,24 +6,45 @@ import { notFound } from 'next/navigation'
 import { SiteLayout } from '@/app/components/SitePage'
 import site from '@/app/components/Site.module.css'
 import { ugx } from '@/lib/studio-quote'
-import { findTrainingPackage, trainingPackages } from '@/lib/training'
+import { findTrainingGroup, findTrainingPackage, trainingGroups, trainingPackages } from '@/lib/training'
+import TrainingGrid from '../TrainingGrid'
 import styles from '../page.module.css'
 
 type Props = { params: Promise<{ slug: string }> }
 
 export function generateStaticParams() {
-  return trainingPackages.map(({ slug }) => ({ slug }))
+  return [...trainingPackages, ...trainingGroups].map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const training = findTrainingPackage((await params).slug)
+  const { slug } = await params
+  const training = findTrainingPackage(slug) ?? findTrainingGroup(slug)
   if (!training) notFound()
   return { title: `${training.title} Training | 202One Studio`, description: training.description }
 }
 
 export default async function TrainingDetailPage({ params }: Props) {
-  const training = findTrainingPackage((await params).slug)
-  if (!training) notFound()
+  const { slug } = await params
+  const training = findTrainingPackage(slug)
+  if (!training) {
+    const group = findTrainingGroup(slug)
+    if (!group) notFound()
+
+    return (
+      <SiteLayout>
+        <section className={styles.container} aria-labelledby="training-group-heading">
+          <Link href="/learn#training-packages" className={styles.back}>
+            <ArrowLeft aria-hidden="true" /> All training packages
+          </Link>
+          <header className={styles.intro}>
+            <h1 id="training-group-heading">{group.title}</h1>
+            <p>{group.description}</p>
+          </header>
+          <TrainingGrid items={trainingPackages.filter((course) => group.courses.includes(course.slug))} heading="h2" />
+        </section>
+      </SiteLayout>
+    )
+  }
 
   return (
     <SiteLayout>

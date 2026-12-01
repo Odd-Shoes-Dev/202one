@@ -4,7 +4,7 @@
   padding: clamp(1.75rem, 4vw, 3.75rem) var(--site-gutter) clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.intro h1 {
+.intro :is(h1, h2) {
   font-size: clamp(2rem, 4.5vw, 4rem);
   letter-spacing: -.025em;
   text-wrap: balance;
@@ -49,9 +49,11 @@
   padding-block-start: .875rem;
 }
 
-.packageCopy h2 { font-size: clamp(1.15rem, 2vw, 1.5rem); }
+.packageTitle { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 700; }
 .packageCopy p { color: var(--site-muted); }
 .explore { margin-block-start: .25rem; }
+.photoCredit { margin-block-start: 1.25rem; color: var(--site-muted); font-size: .8125rem; }
+.photoCredit a { text-decoration: underline; text-underline-offset: .2em; }
 
 .back {
   display: inline-flex;
@@ -108,11 +110,6 @@
 @media (min-width: 54rem) {
   .detailHeader { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); }
   .detailContent { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); }
-}
-
-@media (min-width: 66rem) {
-  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .package:nth-child(3) { margin-block-start: 0; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {

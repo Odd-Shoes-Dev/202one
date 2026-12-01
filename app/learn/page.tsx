@@ -1,50 +1,29 @@
-import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
-import Link from 'next/link'
-import { SiteLayout } from '@/app/components/SitePage'
-import site from '@/app/components/Site.module.css'
-import { trainingPackages } from '@/lib/training'
+import SitePage from '@/app/components/SitePage'
+import { trainingCatalog } from '@/lib/training'
+import TrainingGrid from './TrainingGrid'
 import styles from './page.module.css'
 
-const description = 'Develop your creative and technical skills through practical, hands-on training. Choose a training package and tell us when you would like to get started.'
+const description = 'Develop practical skills in music, technology, design and digital media.'
 
 export const metadata: Metadata = { title: 'Learn from Us | 202One Studio', description }
 
 export default function LearnPage() {
   return (
-    <SiteLayout>
+    <SitePage title="Learn from Us" image="training" description={description}>
       <section id="training-packages" className={styles.container} aria-labelledby="training-heading">
         <header className={styles.intro}>
-          <h1 id="training-heading">Training packages</h1>
-          <p>{description}</p>
+          <h2 id="training-heading">Training packages</h2>
+          <p>Develop your creative and technical skills through practical, hands-on training. Choose a training package and tell us when you would like to get started.</p>
         </header>
-        <div className={styles.grid}>
-          {trainingPackages.map((training) => (
-            <article key={training.slug} className={styles.package}>
-              <div className={styles.photo}>
-                <Image
-                  src={training.image}
-                  alt={training.imageAlt}
-                  fill
-                  sizes="(min-width: 82rem) 409px, (min-width: 66rem) 32vw, (min-width: 43rem) 48vw, 94vw"
-                />
-              </div>
-              <div className={styles.packageCopy}>
-                <h2>{training.title}</h2>
-                <p>{training.description}</p>
-                <Link
-                  href={`/learn/${training.slug}`}
-                  className={`${site.primaryButton} ${styles.explore}`}
-                  aria-label={`Explore training: ${training.title}`}
-                >
-                  Explore training <ArrowUpRight aria-hidden="true" />
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
+        <TrainingGrid items={trainingCatalog} heading="h3" />
+        <p className={styles.photoCredit}>
+          <a href="https://commons.wikimedia.org/wiki/File:Copyright_and_Creative_Commons_Training_at_Art%2BFeminism_Uganda_2025_01.jpg">Hero photograph by Martinkagweri at an Art+Feminism Uganda workshop</a>
+          {' · '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
+          {' · Resized and adjusted for display'}
+        </p>
       </section>
-    </SiteLayout>
+    </SitePage>
   )
 }

@@ -6,7 +6,7 @@ import Nav from './Nav'
 import Footer from './Footer'
 import styles from './Site.module.css'
 
-export type StudioImage = 'studio' | 'welcome' | 'film' | 'graphics' | 'audio' | 'events' | 'sessions' | 'community' | 'booking' | 'work' | 'rehearsal' | 'pricing' | 'about'
+export type StudioImage = 'studio' | 'welcome' | 'film' | 'graphics' | 'audio' | 'events' | 'sessions' | 'community' | 'booking' | 'work' | 'rehearsal' | 'pricing' | 'about' | 'training'
 
 export function studioImage(image: StudioImage) {
   return `/images/studio/${image}.webp`
