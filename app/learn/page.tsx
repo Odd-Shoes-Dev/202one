@@ -17,12 +17,6 @@ export default function LearnPage() {
           <p>Develop your creative and technical skills through practical, hands-on training. Choose a training package and tell us when you would like to get started.</p>
         </header>
         <TrainingGrid items={trainingCatalog} heading="h3" />
-        <p className={styles.photoCredit}>
-          <a href="https://commons.wikimedia.org/wiki/File:Copyright_and_Creative_Commons_Training_at_Art%2BFeminism_Uganda_2025_01.jpg">Hero photograph by Martinkagweri at an Art+Feminism Uganda workshop</a>
-          {' · '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>
-          {' · Resized and adjusted for display'}
-        </p>
       </section>
     </SitePage>
   )

@@ -17,3 +17,4 @@ These photos are used under the [Pexels license](https://www.pexels.com/license/
 | `wedding-platinum.webp` | [Reception with floral decor](https://www.pexels.com/photo/elegant-outdoor-wedding-reception-with-floral-decor-37710436/) |
 | `../training/music-learning.webp` | [Acoustic guitar player by James Collington](https://www.pexels.com/photo/close-up-of-acoustic-guitar-player-performing-30073781/) |
 | `../training/software-development.webp` | [Programming code on a laptop by Nemuel Sereti](https://www.pexels.com/photo/programming-code-on-laptop-screen-6424590/) |
+| `../studio/training.webp` | [Students collaborating on a laptop by Kampus Production](https://www.pexels.com/photo/attentive-young-black-groupmates-using-laptop-while-preparing-for-exams-with-anonymous-teacher-5940713/) |

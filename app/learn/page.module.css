@@ -52,8 +52,6 @@
 .packageTitle { font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 700; }
 .packageCopy p { color: var(--site-muted); }
 .explore { margin-block-start: .25rem; }
-.photoCredit { margin-block-start: 1.25rem; color: var(--site-muted); font-size: .8125rem; }
-.photoCredit a { text-decoration: underline; text-underline-offset: .2em; }
 
 .back {
   display: inline-flex;
