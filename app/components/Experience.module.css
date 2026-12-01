@@ -14,7 +14,6 @@
   display: block;
 }
 .inner h2 {
-  font-family: var(--serif);
   font-size: clamp(30px, 4vw, 46px);
   line-height: 1.25;
   font-weight: 500;
@@ -25,12 +24,11 @@
   margin-top: 28px;
   font-size: 16.5px;
   color: var(--sand-dim);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.8;
 }
 .tag {
   margin-top: 40px;
-  font-family: var(--serif);
   font-style: italic;
   font-size: 20px;
   color: var(--sand);

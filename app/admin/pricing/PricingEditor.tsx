@@ -74,13 +74,13 @@ export default function PricingEditor({ pricing }: { pricing: PricingTier[] }) {
                   <span style={{ fontSize: 11, letterSpacing: '0.14em', color: 'var(--gold)', fontWeight: 600 }}>{p.label}</span>
                   {p.is_featured && <span className={`${styles.badge} ${styles['badge-confirmed']}`}>FEATURED</span>}
                 </div>
-                <div style={{ fontFamily: 'var(--serif)', fontSize: 26, color: 'var(--sand)', fontWeight: 600, marginBottom: 4 }}>
-                  UGX {Number(p.rate).toLocaleString()} <span style={{ fontSize: 14, color: 'var(--sand-dim)', fontFamily: 'var(--sans)', fontWeight: 300 }}>/ hr</span>
+                <div style={{ fontSize: 26, color: 'var(--sand)', fontWeight: 600, marginBottom: 4 }}>
+                  UGX {Number(p.rate).toLocaleString()} <span style={{ fontSize: 14, color: 'var(--sand-dim)', fontWeight: 400 }}>/ hr</span>
                 </div>
                 <div style={{ fontSize: 13, color: 'var(--sand-dim)', fontStyle: 'italic', marginBottom: 4 }}>{p.tagline}</div>
                 {p.note && <div style={{ fontSize: 11.5, color: 'var(--concrete)', marginTop: 4 }}>{p.note}</div>}
               </div>
-              <button onClick={() => startEdit(p)} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--sand-dim)', padding: '8px 18px', fontSize: 12, fontFamily: 'var(--sans)', cursor: 'pointer', flexShrink: 0, letterSpacing: '0.06em' }}>
+              <button onClick={() => startEdit(p)} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--sand-dim)', padding: '8px 18px', fontSize: 12, cursor: 'pointer', flexShrink: 0, letterSpacing: '0.06em' }}>
                 Edit
               </button>
             </div>

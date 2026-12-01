@@ -57,7 +57,6 @@
 /* ── Steps ── */
 .step {}
 .stepTitle {
-  font-family: var(--serif);
   font-size: clamp(26px, 4vw, 38px);
   font-weight: 600;
   color: var(--sand);
@@ -104,7 +103,6 @@
 [data-theme="light"] .tierCard.selected { background: var(--booking-hover, #DDD8CC); }
 
 .tierLabel {
-  font-family: var(--serif);
   font-size: 26px;
   font-weight: 600;
   color: var(--sand);
@@ -113,7 +111,7 @@
 .tierTagline {
   font-size: 13px;
   color: var(--sand-dim);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.5;
   margin-bottom: 16px;
 }
@@ -144,7 +142,6 @@
   background: var(--black-soft);
   border: 1px solid var(--concrete-line);
   color: var(--sand);
-  font-family: var(--sans);
   font-size: 14px;
   padding: 14px 16px;
   transition: border-color 0.2s ease;
@@ -171,7 +168,6 @@
   color: var(--sand-dim);
   padding: 10px 20px;
   font-size: 13px;
-  font-family: var(--sans);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -193,7 +189,6 @@
 }
 .discount { color: var(--gold-bright); }
 .totalFinal {
-  font-family: var(--serif);
   font-size: 20px;
   color: var(--sand);
   font-weight: 600;
@@ -236,7 +231,7 @@
   font-size: 13px;
   color: var(--sand-dim);
   margin-top: 4px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* ── Nav buttons ── */
@@ -252,7 +247,6 @@
   color: var(--sand-dim);
   font-size: 13px;
   cursor: pointer;
-  font-family: var(--sans);
   letter-spacing: 0.06em;
   transition: color 0.2s ease;
 }
@@ -267,7 +261,6 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   cursor: pointer;
-  font-family: var(--sans);
   transition: all 0.25s ease;
 }
 .btnNext:hover:not(:disabled) { background: var(--gold); color: var(--black); }
@@ -282,7 +275,6 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   cursor: pointer;
-  font-family: var(--sans);
   transition: all 0.25s ease;
 }
 .btnSubmit:hover:not(:disabled) { background: transparent; color: var(--gold-bright); }
@@ -314,7 +306,6 @@
   margin-bottom: 28px;
 }
 .doneTitle {
-  font-family: var(--serif);
   font-size: clamp(32px, 5vw, 48px);
   font-weight: 600;
   color: var(--sand);
@@ -323,7 +314,7 @@
 .doneSub {
   font-size: 16px;
   color: var(--sand-dim);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
   margin-bottom: 24px;
 }
@@ -334,7 +325,7 @@
   color: var(--concrete);
   margin-bottom: 36px;
 }
-.doneRef span { color: var(--gold-bright); font-family: monospace; }
+.doneRef span { color: var(--gold-bright); }
 .doneBack {
   font-size: 13px;
   color: var(--sand-dim);

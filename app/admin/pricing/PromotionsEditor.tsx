@@ -62,7 +62,7 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
             {p.badge_label && <div style={{ fontSize: 12, color: 'var(--concrete)' }}>Badge: "{p.badge_label}"</div>}
             {p.ends_at && <div style={{ fontSize: 12, color: 'var(--concrete)', marginTop: 4 }}>Expires: {new Date(p.ends_at).toLocaleDateString()}</div>}
           </div>
-          <button onClick={() => deactivate(p.id)} disabled={loading === String(p.id)} style={{ background: 'none', border: '1px solid var(--copper)', color: 'var(--copper)', padding: '7px 14px', fontSize: 12, fontFamily: 'var(--sans)', cursor: 'pointer', flexShrink: 0 }}>
+          <button onClick={() => deactivate(p.id)} disabled={loading === String(p.id)} style={{ background: 'none', border: '1px solid var(--copper)', color: 'var(--copper)', padding: '7px 14px', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}>
             {loading === String(p.id) ? '...' : 'Deactivate'}
           </button>
         </div>
@@ -109,7 +109,7 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
           </div>
         </div>
       ) : (
-        <button onClick={() => setAdding(true)} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, fontFamily: 'var(--sans)', cursor: 'pointer', letterSpacing: '0.08em', marginTop: 8 }}>
+        <button onClick={() => setAdding(true)} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, cursor: 'pointer', letterSpacing: '0.08em', marginTop: 8 }}>
           + Add promotion
         </button>
       )}

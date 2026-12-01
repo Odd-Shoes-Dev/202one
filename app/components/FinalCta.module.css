@@ -16,7 +16,7 @@
 }
 .inner { position: relative; z-index: 1; }
 .eyebrow { display: block; text-align: center; font-size: 12.5px; letter-spacing: 0.22em; color: var(--gold); font-weight: 600; margin-bottom: 18px; }
-.inner h2 { font-family: var(--serif); font-size: clamp(40px, 8vw, 96px); font-weight: 600; color: var(--sand); line-height: 0.98; margin-top: 16px; }
+.inner h2 { font-size: clamp(40px, 8vw, 96px); font-weight: 600; color: var(--sand); line-height: 0.98; margin-top: 16px; }
 .inner h2 em { font-style: italic; font-weight: 400; color: var(--gold-bright); }
 .btn {
   display: inline-flex;

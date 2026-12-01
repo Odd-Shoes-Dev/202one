@@ -34,7 +34,6 @@
   background: var(--black);
   border: 1px solid var(--concrete-line);
   color: var(--sand);
-  font-family: var(--sans);
   font-size: 13.5px;
   padding: 11px 13px;
   outline: none;
@@ -52,7 +51,6 @@
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.08em;
-  font-family: var(--sans);
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -65,7 +63,6 @@
   color: var(--sand-dim);
   padding: 10px 20px;
   font-size: 12px;
-  font-family: var(--sans);
   cursor: pointer;
   transition: all 0.2s ease;
 }

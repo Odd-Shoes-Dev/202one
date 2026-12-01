@@ -49,7 +49,7 @@ export default function SessionsEditor({ sessions }: { sessions: StudioSession[]
           <div key={s.id} style={{ background: 'var(--black-soft)', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
             <div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 4 }}>
-                <span style={{ color: 'var(--sand)', fontWeight: 600, fontSize: 15, fontFamily: 'var(--serif)' }}>{s.title}</span>
+                <span style={{ color: 'var(--sand)', fontWeight: 600, fontSize: 15 }}>{s.title}</span>
                 {s.is_featured && <span className={`${styles.badge} ${styles['badge-confirmed']}`}>FEATURED</span>}
                 {!s.is_visible && <span className={`${styles.badge} ${styles['badge-completed']}`}>HIDDEN</span>}
               </div>
@@ -58,11 +58,11 @@ export default function SessionsEditor({ sessions }: { sessions: StudioSession[]
             </div>
             <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
               {!s.is_featured && (
-                <button onClick={() => setFeatured(s.id)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--gold)', color: 'var(--gold-bright)', padding: '7px 12px', fontSize: 11, fontFamily: 'var(--sans)', cursor: 'pointer', letterSpacing: '0.08em' }}>
+                <button onClick={() => setFeatured(s.id)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--gold)', color: 'var(--gold-bright)', padding: '7px 12px', fontSize: 11, cursor: 'pointer', letterSpacing: '0.08em' }}>
                   {loading === String(s.id) ? '...' : 'Set featured'}
                 </button>
               )}
-              <button onClick={() => toggleVisible(s.id, s.is_visible)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--concrete)', padding: '7px 12px', fontSize: 11, fontFamily: 'var(--sans)', cursor: 'pointer' }}>
+              <button onClick={() => toggleVisible(s.id, s.is_visible)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--concrete)', padding: '7px 12px', fontSize: 11, cursor: 'pointer' }}>
                 {loading === `vis-${s.id}` ? '...' : s.is_visible ? 'Hide' : 'Show'}
               </button>
             </div>
@@ -98,7 +98,7 @@ export default function SessionsEditor({ sessions }: { sessions: StudioSession[]
           </div>
         </div>
       ) : (
-        <button onClick={() => setAdding(true)} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, fontFamily: 'var(--sans)', cursor: 'pointer', letterSpacing: '0.08em' }}>
+        <button onClick={() => setAdding(true)} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, cursor: 'pointer', letterSpacing: '0.08em' }}>
           + Add session
         </button>
       )}

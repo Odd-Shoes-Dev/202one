@@ -113,13 +113,11 @@
 .heroLocation span { color: var(--site-orange); padding-inline: .2rem; }
 
 .hero h1 {
-  font-family: var(--serif);
   max-width: 16ch;
   font-size: clamp(2.75rem, 7.4vw, 6rem);
-  font-weight: 700;
-  line-height: .98;
-  letter-spacing: -.045em;
-  word-spacing: .045em;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 
@@ -133,8 +131,8 @@
 .heroHome h1 {
   max-width: 100%;
   font-size: clamp(2.65rem, min(11vw, 15svh), 8.25rem);
-  line-height: .86;
-  letter-spacing: -.06em;
+  line-height: 1.02;
+  letter-spacing: -.025em;
 }
 
 .heroHome .heroTitleLine {
@@ -219,7 +217,7 @@
 .bookOptionIcon svg, .bookOptionArrow { width: 1rem; height: 1rem; }
 .bookOptions .bookOptionArrow { color: var(--site-orange-hover); }
 .bookOptionCopy { display: grid; gap: .14rem; line-height: 1.15; }
-.bookOptionCopy strong { font-size: .95rem; }
+.bookOptionCopy strong { font-size: .95rem; font-weight: 600; }
 .bookOptionCopy small { color: #d8ccc1; font-size: .78rem; }
 
 @media (max-width: 38rem) {
@@ -243,7 +241,7 @@
   padding: .75rem 1.25rem;
   border: 1px solid transparent;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   text-align: center;
   transition: background-color .2s, color .2s, border-color .2s;
@@ -313,10 +311,9 @@
 .altSection { background: var(--site-paper); }
 .sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
 .sectionHeading h2, .copy h2 {
-  font-family: var(--serif);
   font-size: clamp(2.1rem, 4.8vw, 4rem);
-  line-height: 1.02;
-  letter-spacing: -.045em;
+  line-height: 1.12;
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 
@@ -325,7 +322,7 @@
 .textLink {
   flex-shrink: 0;
   color: var(--site-ink);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: .3em;
 }
@@ -336,7 +333,7 @@
 .workImage { position: relative; overflow: hidden; aspect-ratio: 2.15; background: var(--site-black); }
 .workImage img { object-fit: cover; }
 .workCardContent { padding: 1.2rem clamp(1rem, 3vw, 1.625rem) 1.35rem; border-top: 3px solid var(--site-ink); }
-.workCard h3 { display: flex; align-items: flex-start; font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.055em; line-height: 1.15; }
+.workCard h3 { display: flex; align-items: flex-start; font-size: clamp(1.35rem, 3vw, 1.9rem); letter-spacing: -.025em; line-height: 1.15; }
 .workCard h3 > svg { inline-size: 1em; block-size: 1em; margin-block-start: .075em; }
 .workCard:hover h3 { color: var(--site-ink); }
 .workCard p { color: var(--site-muted); margin-top: .35rem; }
@@ -345,15 +342,15 @@
 .copy p + p { margin-top: 1rem; }
 .copy .darkButton, .copy .textLink { margin-top: 1.25rem; }
 .copy a.textLink { display: inline-block; }
-.copy p a { text-decoration: underline; text-underline-offset: .2em; color: var(--site-ink); font-weight: 700; }
+.copy p a { text-decoration: underline; text-underline-offset: .2em; color: var(--site-ink); font-weight: 600; }
 
 .infoGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr)); gap: 1rem; margin-top: 1.8rem; }
 .infoCard { display: flex; flex-direction: column; align-items: start; padding: 1.4rem; border: 1px solid var(--site-line); border-top: 3px solid var(--site-ink); background: var(--site-white); }
-.infoCard h3 { font-size: 1.375rem; letter-spacing: -.04em; line-height: 1.2; }
+.infoCard h3 { font-size: 1.375rem; letter-spacing: -.025em; line-height: 1.2; }
 .infoCard p { color: var(--site-muted); margin-top: .5rem; }
 .infoCard .textLink { margin-top: auto; padding-top: .9rem; }
 .infoCard .darkButton { margin-top: 1rem; }
-.infoCard .rate { font-size: 1.7rem; font-weight: 700; letter-spacing: -.04em; color: var(--site-black); }
+.infoCard .rate { font-size: 1.7rem; font-weight: 700; letter-spacing: -.025em; color: var(--site-black); }
 .rateUnit { font-weight: 400; font-size: 1rem; letter-spacing: 0; color: var(--site-muted); }
 .inlineList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: .65rem 2rem; list-style: none; margin-top: 1.25rem; }
 .inlineList li { padding-block: .55rem; border-bottom: 1px solid var(--site-line); }
@@ -369,10 +366,9 @@
   padding: clamp(1.5rem, 5vw, 4.5rem);
 }
 .homeEventsCopy h2 {
-  font-family: var(--serif);
   font-size: clamp(2.1rem, 4.8vw, 4rem);
-  line-height: 1.02;
-  letter-spacing: -.045em;
+  line-height: 1.12;
+  letter-spacing: -.025em;
 }
 .homeEventsCopy p { margin: .8rem 0 1.25rem; max-width: 32rem; color: #ededed; }
 .homeEventsImage { position: relative; min-height: clamp(16rem, 33vw, 25rem); }
@@ -462,10 +458,9 @@
 .studioRatesHeading h2,
 .creativeServicesHeading h2,
 .studioFacilitiesHeading h2 {
-  font-family: var(--serif);
   font-size: clamp(2rem, 4.1vw, 3.75rem);
-  line-height: 1.02;
-  letter-spacing: -.045em;
+  line-height: 1.12;
+  letter-spacing: -.025em;
 }
 
 .studioRatesHeading p,
@@ -518,7 +513,7 @@
 
 .studioCardIntro h3 {
   font-size: clamp(1.2rem, 1.7vw, 1.55rem);
-  letter-spacing: -.04em;
+  letter-spacing: -.025em;
 }
 
 .studioCardIntro p {
@@ -550,7 +545,7 @@
 .studioCardPrice strong {
   font-size: clamp(1.4rem, 2.25vw, 1.875rem);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.045em;
+  letter-spacing: -.025em;
 }
 
 .studioCardPrice span {
@@ -647,7 +642,7 @@
 .creativeServicesTitle {
   margin: var(--service-card-padding) var(--service-card-padding) .375rem;
   font-size: clamp(1.0625rem, 1.55vw, 1.375rem);
-  letter-spacing: -.035em;
+  letter-spacing: -.025em;
 }
 
 .creativeServicesCard > p {

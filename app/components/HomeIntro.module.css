@@ -7,8 +7,8 @@
 
 .title {
   margin-bottom: clamp(.65rem, 1.4vw, 1.4rem);
-  font: 700 clamp(1.65rem, 4.5vw, 4.65rem)/1.02 var(--serif);
-  letter-spacing: -.045em;
+  font: 700 clamp(1.65rem, 4.5vw, 4.65rem)/1.12 var(--font-ui);
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 
@@ -69,8 +69,8 @@
   gap: .6em;
   width: 100%;
   margin: clamp(1rem, 2vw, 2rem);
-  font: 700 clamp(1.3rem, 2.3vw, 2.35rem)/1.04 var(--serif);
-  letter-spacing: -.035em;
+  font: 700 clamp(1.3rem, 2.3vw, 2.35rem)/1.12 var(--font-ui);
+  letter-spacing: -.025em;
   text-shadow: 0 1px 6px #080910b3;
 }
 

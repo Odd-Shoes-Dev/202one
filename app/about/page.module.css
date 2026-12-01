@@ -46,8 +46,8 @@ section.aboutHero h1 {
 
 .story h2 {
   max-inline-size: 18ch;
-  font: 700 clamp(2rem, 4vw, 3.875rem)/1.04 var(--serif);
-  letter-spacing: -.045em;
+  font: 700 clamp(2rem, 4vw, 3.875rem)/1.12 var(--font-ui);
+  letter-spacing: -.025em;
   text-wrap: balance;
 }
 

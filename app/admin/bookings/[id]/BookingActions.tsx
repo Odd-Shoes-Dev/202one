@@ -48,7 +48,6 @@ export default function BookingActions({ booking }: { booking: Booking }) {
     fontSize: 12,
     fontWeight: 600,
     letterSpacing: '0.08em',
-    fontFamily: 'var(--sans)',
     cursor: 'pointer',
     transition: 'all 0.2s ease',
     opacity: loading ? 0.6 : 1,
@@ -63,7 +62,7 @@ export default function BookingActions({ booking }: { booking: Booking }) {
           onChange={e => setAdminNotes(e.target.value)}
           placeholder="Add internal notes..."
           rows={3}
-          style={{ width: '100%', background: 'var(--black-soft)', border: '1px solid var(--concrete-line)', color: 'var(--sand)', fontFamily: 'var(--sans)', fontSize: 14, padding: '12px 14px', outline: 'none', resize: 'vertical' }}
+          style={{ width: '100%', background: 'var(--black-soft)', border: '1px solid var(--concrete-line)', color: 'var(--sand)', fontSize: 14, padding: '12px 14px', outline: 'none', resize: 'vertical' }}
         />
       </div>
 

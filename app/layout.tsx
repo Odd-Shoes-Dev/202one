@@ -1,18 +1,20 @@
 import type { Metadata } from 'next'
-import { Fraunces, Space_Grotesk } from 'next/font/google'
+import { Roboto, Space_Grotesk } from 'next/font/google'
 import './globals.css'
 
-const fraunces = Fraunces({
+const roboto = Roboto({
   subsets: ['latin'],
-  axes: ['opsz'],
-  variable: '--font-fraunces',
+  weight: 'variable',
+  variable: '--font-roboto',
   display: 'swap',
+  fallback: ['Arial', 'sans-serif'],
+  adjustFontFallback: false,
 })
 
-const spaceGrotesk = Space_Grotesk({
+const wordmarkFont = Space_Grotesk({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-space-grotesk',
+  weight: 'variable',
+  variable: '--font-wordmark',
   display: 'swap',
 })
 
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${fraunces.variable} ${spaceGrotesk.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${roboto.variable} ${wordmarkFont.variable}`} suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{

@@ -18,7 +18,7 @@
   padding: .65rem .95rem;
   min-height: 2.875rem;
   border: 1px solid transparent;
-  font: 700 .9375rem/1.3 var(--sans);
+  font: 600 .9375rem/1.3 var(--font-ui);
   text-align: center;
   cursor: pointer;
 }
@@ -143,8 +143,8 @@
 }
 
 .heading h2 {
-  font: 700 clamp(1.65rem, 5vw, 2.4rem)/1.05 var(--serif);
-  letter-spacing: -.035em;
+  font: 700 clamp(1.65rem, 5vw, 2.4rem)/1.12 var(--font-ui);
+  letter-spacing: -.025em;
 }
 
 .close { background: transparent; border-color: var(--site-line); color: var(--site-black); }
@@ -152,7 +152,7 @@
 
 .intro { color: var(--site-muted); margin: .55rem 0 1.25rem; }
 .form { display: grid; justify-items: start; gap: .65rem; }
-.form label { font-weight: 700; }
+.form label { font-weight: 600; }
 
 .form textarea {
   width: 100%;

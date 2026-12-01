@@ -41,7 +41,6 @@
 }
 
 .sidebarLogo {
-  font-family: var(--serif);
   font-size: 20px;
   font-weight: 600;
   color: var(--sand);
@@ -125,7 +124,6 @@
 .logoutBtn {
   background: none;
   border: none;
-  font-family: var(--sans);
   font-size: 12px;
   color: var(--concrete);
   cursor: pointer;
@@ -150,7 +148,6 @@
   display: block;
 }
 .pageTitle {
-  font-family: var(--serif);
   font-size: clamp(24px, 3vw, 36px);
   font-weight: 600;
   color: var(--sand);
@@ -160,7 +157,7 @@
   margin-top: 8px;
   font-size: 14px;
   color: var(--sand-dim);
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* ── Stats row ── */
@@ -186,7 +183,6 @@
   margin-bottom: 10px;
 }
 .statValue {
-  font-family: var(--serif);
   font-size: 32px;
   font-weight: 600;
   color: var(--sand);
@@ -196,7 +192,7 @@
   font-size: 12px;
   color: var(--sand-dim);
   margin-top: 6px;
-  font-weight: 300;
+  font-weight: 400;
 }
 
 /* ── Table ── */

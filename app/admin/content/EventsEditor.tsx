@@ -109,7 +109,7 @@ export default function EventsEditor({ events }: { events: Event[] }) {
             <div style={{ background: 'var(--black-soft)', padding: '20px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
               <div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 4 }}>
-                  <span style={{ color: 'var(--sand)', fontWeight: 600, fontSize: 15, fontFamily: 'var(--serif)' }}>{ev.name}</span>
+                  <span style={{ color: 'var(--sand)', fontWeight: 600, fontSize: 15 }}>{ev.name}</span>
                   {ev.is_free && <span style={{ fontSize: 10, color: 'var(--concrete)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>FREE</span>}
                   {!ev.is_visible && <span className={`${styles.badge} ${styles['badge-completed']}`}>HIDDEN</span>}
                 </div>
@@ -118,13 +118,13 @@ export default function EventsEditor({ events }: { events: Event[] }) {
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                <button onClick={() => editing === ev.id ? setEditing(null) : startEdit(ev)} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--sand-dim)', padding: '7px 12px', fontSize: 11, fontFamily: 'var(--sans)', cursor: 'pointer' }}>
+                <button onClick={() => editing === ev.id ? setEditing(null) : startEdit(ev)} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--sand-dim)', padding: '7px 12px', fontSize: 11, cursor: 'pointer' }}>
                   {editing === ev.id ? 'Cancel' : 'Edit'}
                 </button>
-                <button onClick={() => toggleVisible(ev.id, ev.is_visible)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--concrete)', padding: '7px 12px', fontSize: 11, fontFamily: 'var(--sans)', cursor: 'pointer' }}>
+                <button onClick={() => toggleVisible(ev.id, ev.is_visible)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: 'var(--concrete)', padding: '7px 12px', fontSize: 11, cursor: 'pointer' }}>
                   {loading === `vis-${ev.id}` ? '...' : ev.is_visible ? 'Hide' : 'Show'}
                 </button>
-                <button onClick={() => remove(ev.id)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: '#c0392b', padding: '7px 12px', fontSize: 11, fontFamily: 'var(--sans)', cursor: 'pointer' }}>
+                <button onClick={() => remove(ev.id)} disabled={!!loading} style={{ background: 'none', border: '1px solid var(--concrete-line)', color: '#c0392b', padding: '7px 12px', fontSize: 11, cursor: 'pointer' }}>
                   {loading === `del-${ev.id}` ? '...' : 'Delete'}
                 </button>
               </div>
@@ -155,7 +155,7 @@ export default function EventsEditor({ events }: { events: Event[] }) {
           </div>
         </div>
       ) : (
-        <button onClick={() => { setAdding(true); setEditing(null) }} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, fontFamily: 'var(--sans)', cursor: 'pointer', letterSpacing: '0.08em' }}>
+        <button onClick={() => { setAdding(true); setEditing(null) }} style={{ background: 'none', border: '1px dashed var(--concrete-line)', color: 'var(--sand-dim)', padding: '12px 22px', fontSize: 12, cursor: 'pointer', letterSpacing: '0.08em' }}>
           + Add event
         </button>
       )}

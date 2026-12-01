@@ -30,7 +30,6 @@
   background-image: repeating-linear-gradient(115deg, transparent 0px, transparent 30px, rgba(184,134,62,0.06) 30px, rgba(184,134,62,0.06) 31px, transparent 31px, transparent 60px);
 }
 .visualLabel {
-  font-family: var(--serif);
   font-style: italic;
   color: var(--concrete);
   font-size: 15px;
@@ -47,7 +46,6 @@
   display: block;
 }
 .h2 {
-  font-family: var(--serif);
   font-size: clamp(30px, 4vw, 44px);
   font-weight: 600;
   color: var(--sand);
@@ -57,7 +55,7 @@
   margin-top: 18px;
   font-size: 16px;
   color: var(--sand-dim);
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1.7;
 }
 
