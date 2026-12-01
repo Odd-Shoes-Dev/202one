@@ -5,6 +5,7 @@ import SitePage from '@/app/components/SitePage'
 import StudioCheckout from '@/app/components/StudioCheckout'
 import styles from '@/app/components/Site.module.css'
 import { pesapalConfig } from '@/lib/pesapal'
+import { bookingWhatsAppConfig } from '@/lib/booking-whatsapp'
 import { readEventItems } from '@/lib/event-quote'
 import { readQuote } from '@/lib/studio-quote'
 
@@ -17,6 +18,7 @@ export default async function BookPage({
   const initial = readQuote(params)
   const eventItems = readEventItems(params.event).map(({ id }) => id)
   const paymentMode = pesapalConfig()?.environment
+  const whatsappAvailable = paymentMode === 'live' && Boolean(bookingWhatsAppConfig())
   const servicesOnly = initial.tier === 'services'
 
   return (
@@ -31,7 +33,7 @@ export default async function BookPage({
         {!servicesOnly && <Link href="#events" className={styles.outlineButton}>View event packages</Link>}
       </>}
     >
-      <StudioCheckout key={JSON.stringify(initial)} initial={initial} paymentMode={paymentMode} />
+      <StudioCheckout key={JSON.stringify(initial)} initial={initial} paymentMode={paymentMode} whatsappAvailable={whatsappAvailable} />
       {!servicesOnly && <EventPackages key={eventItems.join(',')} initialItems={eventItems} />}
     </SitePage>
   )

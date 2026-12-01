@@ -1,5 +1,6 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { getSql } from '@/lib/adapters/db/client'
+import { bookingWhatsAppConfig, normalizeWhatsAppNumber, scheduleBookingWhatsApp } from '@/lib/booking-whatsapp'
 import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { cancelPesapalCheckout, checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
 import { addons, studioDeposit, durationOptions, plans, quoteLines, type QuoteOptions } from '@/lib/studio-quote'
@@ -26,6 +27,7 @@ type CheckoutInput = {
   deposit: boolean
   name: string
   email: string
+  whatsappNumber?: string
 }
 
 export type StudioPaymentWindow = {
@@ -84,6 +86,15 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     return { error: 'Enter a name and a valid email address.' }
   }
 
+  const wantsWhatsApp = input.whatsappNumber !== undefined
+  const whatsappNumber = wantsWhatsApp ? normalizeWhatsAppNumber(input.whatsappNumber) : null
+  if (wantsWhatsApp && (config.environment !== 'live' || !bookingWhatsAppConfig())) {
+    return { error: 'WhatsApp confirmations are currently unavailable. You can continue by unchecking the WhatsApp option.' }
+  }
+  if (wantsWhatsApp && !whatsappNumber) {
+    return { error: 'Enter a valid WhatsApp number, including the country code for numbers outside Uganda.' }
+  }
+
   if (!isBookableTime({ date, start, hours: quote.hours })) {
     return { error: 'Choose a future time within the studio’s booking hours.', changeTime: true }
   }
@@ -96,7 +107,9 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
   const type = quote.tier === 'services' ? 'event' : quote.tier
   const startsAt = `${date}T${studioTime(start)}:00+03:00`
   const endsAt = `${date}T${studioTime(start + quote.hours)}:00+03:00`
-  const hash = createHash('sha256').update(JSON.stringify([type, startsAt, endsAt, amount, items, name, email])).digest('hex')
+  const checkoutDetails = [type, startsAt, endsAt, amount, items, name, email]
+  if (whatsappNumber) checkoutDetails.push(whatsappNumber)
+  const hash = createHash('sha256').update(JSON.stringify(checkoutDetails)).digest('hex')
   const reference = `202ONE-${id}`
   const statusHref = `/book/payment?${new URLSearchParams({ tx_ref: reference })}`
   const cancelToken = checkoutCancelToken(config, reference)
@@ -125,6 +138,9 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     SELECT id, ${hash}, ${amount}, ${JSON.stringify(items)}::jsonb,
       ${config.environment}, LEAST(${startsAt}::timestamptz, now() + (${checkoutMinutes}::integer * interval '1 minute'))
     FROM reservation RETURNING booking_id`,
+    ...(whatsappNumber ? [sql`UPDATE studio_checkout_payments
+      SET whatsapp_number = ${whatsappNumber}, whatsapp_opted_in_at = now(), whatsapp_state = 'pending'
+      WHERE booking_id = ${id} AND request_hash = ${hash} AND whatsapp_opted_in_at IS NULL`] : []),
   ])
 
   if (!created.length) {
@@ -232,7 +248,10 @@ export async function reconcileStudioPayment(config: PesapalConfig, reference: s
 
   const outcome = await verifyPesapalPayment(config, trackingId, reference, payment.amount)
   if (!outcome) return null
-  if (outcome === 'unpaid' || (payment.state === 'paid' && outcome !== 'reversed')) return payment
+  if (outcome === 'unpaid' || (payment.state === 'paid' && outcome !== 'reversed')) {
+    if (config.environment === 'live' && payment.state === 'paid' && outcome === 'completed') scheduleBookingWhatsApp(id)
+    return payment
+  }
   if (outcome === 'failed') {
     if (await failStudioCheckout(id, trackingId)) {
       await cancelPesapalCheckout(config, trackingId).catch(() => {
@@ -268,5 +287,6 @@ export async function reconcileStudioPayment(config: PesapalConfig, reference: s
       admin_notes = CASE WHEN settled.state = 'review' THEN concat_ws(E'\n', b.admin_notes, ${reviewNote}::text) ELSE b.admin_notes END
     FROM settled WHERE b.id = settled.booking_id`,
   ])
+  if (config.environment === 'live' && outcome === 'completed') scheduleBookingWhatsApp(id)
   return readStudioPayment(id)
 }

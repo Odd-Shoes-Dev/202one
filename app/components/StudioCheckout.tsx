@@ -17,13 +17,15 @@ import styles from './StudioCheckout.module.css'
 const startHours = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 export default function StudioCheckout({
-  initial, paymentMode,
-}: { initial: QuoteSelection; paymentMode?: PesapalEnvironment }) {
+  initial, paymentMode, whatsappAvailable,
+}: { initial: QuoteSelection; paymentMode?: PesapalEnvironment; whatsappAvailable: boolean }) {
   const [quote, setQuote] = useState(initial)
   const [step, setStep] = useState(0)
   const [date, setDate] = useState('')
   const [start, setStart] = useState('')
   const [deposit, setDeposit] = useState(false)
+  const [whatsappOptIn, setWhatsAppOptIn] = useState(false)
+  const [whatsappNumber, setWhatsAppNumber] = useState('')
   const [error, setError] = useState('')
   const [paymentStatusHref, setPaymentStatusHref] = useState('')
   const [paying, setPaying] = useState(false)
@@ -74,11 +76,14 @@ export default function StudioCheckout({
       const form = new FormData(event.currentTarget)
       const name = String(form.get('customer') ?? '').trim()
       const email = String(form.get('email') ?? '').trim()
-      const details = JSON.stringify({ quote, date, start, deposit, name, email })
+      const phone = whatsappAvailable && whatsappOptIn ? whatsappNumber : undefined
+      const details = JSON.stringify({ quote, date, start, deposit, name, email, phone })
       if (attempt.current?.details !== details) {
         attempt.current = { id: crypto.randomUUID(), details }
       }
-      const result = await openStudioCheckout({ id: attempt.current.id, quote: selectedQuote, date, start: slot.start, deposit, name, email })
+      const result = await openStudioCheckout({
+        id: attempt.current.id, quote: selectedQuote, date, start: slot.start, deposit, name, email, whatsappNumber: phone,
+      })
       if ('paymentWindow' in result) {
         setPaymentWindow(result.paymentWindow)
         return
@@ -208,6 +213,20 @@ export default function StudioCheckout({
                 <label><span>Customer name</span><input name="customer" autoComplete="name" required maxLength={100} placeholder={paymentMode === 'live' ? 'Your name' : 'Demo customer'} /></label>
                 <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} placeholder={paymentMode === 'live' ? 'you@example.com' : 'demo@example.com'} /></label>
               </div>
+              {whatsappAvailable && (
+                <div className={styles.whatsapp}>
+                  <label className={styles.whatsappConsent}>
+                    <input type="checkbox" checked={whatsappOptIn} onChange={(event) => setWhatsAppOptIn(event.target.checked)} />
+                    <span>Send my booking confirmation on WhatsApp</span>
+                  </label>
+                  {whatsappOptIn && (
+                    <label>
+                      <span>WhatsApp number</span>
+                      <input type="tel" autoComplete="tel" required maxLength={40} placeholder="+256 7XX XXX XXX" value={whatsappNumber} onChange={(event) => setWhatsAppNumber(event.target.value)} />
+                    </label>
+                  )}
+                </div>
+              )}
               {paymentMode === 'sandbox' && <p>Use sample details for this test checkout.</p>}
               <label>
                 <span>Amount to pay</span>
