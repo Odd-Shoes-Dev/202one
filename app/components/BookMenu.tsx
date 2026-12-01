@@ -44,7 +44,7 @@ export default function BookMenu() {
         }
       }}
     >
-      <summary ref={trigger} className={`${styles.primaryButton} ${styles.iconLabel} ${styles.bookTrigger}`}>
+      <summary ref={trigger} className={`${styles.iconLabel} ${styles.bookTrigger}`}>
         <CalendarDays aria-hidden="true" /> Book <ChevronDown className={styles.bookChevron} aria-hidden="true" />
       </summary>
       <ul className={styles.bookOptions}>
