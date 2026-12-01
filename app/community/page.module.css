@@ -165,13 +165,6 @@
   to { translate: 0 0; }
 }
 
-@media (width > 61rem) {
-  .more {
-    /* Keep the action clear of the floating booking shortcut. */
-    padding-inline-end: calc(clamp(3.5rem, 5vw, 4.5rem) + .75rem);
-  }
-}
-
 @media (width <= 52rem) {
   .section { padding-inline: clamp(.75rem, 3.75vw, 1rem); }
 
