@@ -1,0 +1,265 @@
+.builder {
+  --builder-line: #e5e5e5;
+  --builder-gutter: var(--site-gutter);
+  padding: clamp(1.75rem, 3.4vw, 3.25rem) var(--builder-gutter);
+  background: var(--site-white);
+  color: var(--site-black);
+}
+
+.builder,
+.builder * { border-radius: 0; }
+
+.builder svg:global(.lucide) {
+  flex: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+}
+
+.builder > h2 {
+  margin-block-end: clamp(1rem, 2.2vw, 1.75rem);
+  font: 700 clamp(2rem, 4.1vw, 3.75rem)/1.02 var(--serif);
+  letter-spacing: -.045em;
+}
+
+.selection {
+  min-inline-size: 0;
+  margin-block-end: clamp(1rem, 2.25vw, 1.75rem);
+  border: 0;
+}
+
+.selection legend,
+.summary h3 {
+  margin-block-end: .625rem;
+  font-size: clamp(1.125rem, 1.7vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.035em;
+}
+
+.planGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(.5rem, 1.25vw, 1rem);
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+  padding: clamp(.625rem, 1.3vw, 1.125rem);
+  border: 1px solid var(--builder-line);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.plan input {
+  position: absolute;
+  inset: .625rem auto auto .625rem;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+
+.plan:has(input:checked) {
+  border-color: var(--site-orange);
+  background: var(--site-orange-soft);
+}
+
+.plan:has(input:focus-visible) {
+  outline: 2px solid var(--site-black);
+  outline-offset: 2px;
+}
+
+.planTitle,
+.summary h3 {
+  display: flex;
+  align-items: start;
+  gap: .5rem;
+  line-height: 1.25;
+}
+
+.planTitle svg,
+.summary h3 svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  stroke-width: 1.85;
+}
+
+.planDescription {
+  color: var(--site-muted);
+  font-size: .9rem;
+  line-height: 1.4;
+}
+
+.planRate {
+  margin-block-start: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.planRate small { color: var(--site-muted); font-weight: 500; white-space: nowrap; }
+
+.duration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-block-start: .625rem;
+  padding-block: .35rem;
+  border-block-end: 1px solid var(--builder-line);
+  font-weight: 600;
+}
+
+.durationControls { display: flex; align-items: center; gap: .5rem; margin-inline-start: auto; }
+.durationControls output { min-inline-size: 3.625rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+.durationControls button {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid var(--builder-line);
+  background: var(--site-white);
+  color: var(--site-black);
+  cursor: pointer;
+}
+
+.durationControls button:disabled { opacity: .5; cursor: default; }
+.durationControls svg { inline-size: 1.125rem; block-size: 1.125rem; }
+
+.serviceGrid { display: grid; gap: 0 clamp(1rem, 3vw, 2rem); }
+
+.service {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .625rem;
+  min-block-size: 2.75rem;
+  padding-block: .4rem;
+  border-block-end: 1px solid var(--builder-line);
+  cursor: pointer;
+}
+
+.service > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.service > b, .lines dd, .bookingBar dd { font-weight: 600; font-variant-numeric: tabular-nums; }
+.selection:disabled .service { color: var(--site-muted); cursor: default; }
+
+.service input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  inline-size: 1.0625rem;
+  block-size: 1.0625rem;
+  border: 1px solid var(--site-control-line);
+  background: var(--site-white);
+  color: var(--site-black);
+  cursor: inherit;
+}
+
+.service input::after {
+  content: '';
+  inline-size: .48rem;
+  block-size: .28rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  rotate: -45deg;
+  visibility: hidden;
+}
+
+.service input:checked { border-color: var(--site-orange); background: var(--site-orange-hover); }
+.service input:checked::after { visibility: visible; }
+.service input:disabled { opacity: .55; }
+
+@media (hover: hover) {
+  .durationControls button:hover:not(:disabled),
+  .selection:not(:disabled) .service:hover { background: var(--site-orange-soft); }
+}
+
+@media (forced-colors: active) {
+  .plan:has(input:checked) { border-color: Highlight; }
+  .service input { appearance: auto; }
+  .service input::after { display: none; }
+}
+
+.summary {
+  padding: clamp(.625rem, 1.5vw, 1.125rem);
+  border: 1px solid var(--builder-line);
+  border-block-end: 0;
+}
+
+.summary h3 { align-items: center; }
+.summary p { color: var(--site-muted); font-size: .9rem; }
+.lines > div + div { border-block-start: 1px solid var(--builder-line); }
+
+.lines > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: .625rem;
+  padding-block: .45rem;
+}
+
+.lines dt { min-inline-size: 0; overflow-wrap: anywhere; }
+.lines dd { text-align: end; }
+
+.bookingBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .625rem clamp(.625rem, 1.5vw, 1.125rem);
+  border: 1px solid var(--builder-line);
+  background: var(--site-white);
+}
+
+.bookingBar dt { color: var(--site-muted); font-size: .8125rem; }
+.bookingBar dd { font-size: clamp(1.125rem, 2vw, 1.4rem); line-height: 1.15; }
+.builder .continue { margin-inline-start: auto; font-family: inherit; }
+.builder .continue:disabled { background: var(--site-orange-hover); opacity: .55; cursor: default; }
+
+@media (min-width: 48rem) {
+  .serviceGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 62rem) {
+  .planGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (width < 48rem) {
+  .builder {
+    --builder-gutter: clamp(.75rem, 3.75vw, 1rem);
+    padding-block: 1.375rem 0;
+    font-size: .875rem;
+  }
+
+  .planDescription { font-size: .8125rem; }
+  .planTitle svg { inline-size: 1.125rem; block-size: 1.125rem; }
+  .service { padding-block: .35rem; }
+  .summary { border-block-end: 1px solid var(--builder-line); }
+  .bookingLabel { display: none; }
+
+  .bookingBar {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--builder-gutter));
+    padding: .5rem var(--builder-gutter) calc(.5rem + env(safe-area-inset-bottom, 0px));
+    border-inline: 0;
+    border-block-end: 0;
+  }
+
+  .builder :is(button, input, a) {
+    scroll-margin-block: calc(var(--site-nav-height) + .75rem) calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (width < 24rem) {
+  .planRate { font-size: .8125rem; }
+  .planRate small { font-size: .6875rem; }
+}

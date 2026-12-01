@@ -1,12 +1,12 @@
 'use client'
 
-import { ArrowRight, CalendarDays, ClipboardList } from 'lucide-react'
+import { CalendarDays, ClipboardList } from 'lucide-react'
 import Link from 'next/link'
 import { useRef, useState, type FormEvent } from 'react'
 import { openStudioCheckout } from '@/app/book/payment-action'
 import type { PesapalEnvironment } from '@/lib/pesapal'
 import type { StudioPaymentWindow } from '@/lib/studio-payments'
-import { addons, bookingHref, durationOptions, plans, quoteLines, studioDeposit, ugx, type QuoteSelection, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
+import { addons, durationOptions, plans, quoteLines, studioDeposit, ugx, type QuoteSelection, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import ContactForm from './ContactForm'
 import StudioPaymentDialog from './StudioPaymentDialog'
@@ -17,8 +17,8 @@ import styles from './StudioCheckout.module.css'
 const startHours = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 export default function StudioCheckout({
-  initial, pricing = false, paymentMode,
-}: { initial: QuoteSelection; pricing?: boolean; paymentMode?: PesapalEnvironment }) {
+  initial, paymentMode,
+}: { initial: QuoteSelection; paymentMode?: PesapalEnvironment }) {
   const [quote, setQuote] = useState(initial)
   const [step, setStep] = useState(0)
   const [date, setDate] = useState('')
@@ -103,14 +103,9 @@ export default function StudioCheckout({
     }
   }
 
-  const nextAction = pricing && selectedQuote && total > 0 ? (
-    <Link className={`${styles.primary} ${site.iconLabel}`} href={bookingHref(selectedQuote)}>
-      Continue to booking <ArrowRight aria-hidden="true" />
-    </Link>
-  ) : (
+  const nextAction = (
     <button type="button" className={`${styles.primary} ${site.iconLabel}`} disabled={!total} onClick={() => changeStep(1)}>
-      {pricing ? <ArrowRight aria-hidden="true" /> : <CalendarDays aria-hidden="true" />}
-      {pricing ? 'Continue to booking' : 'Choose date and time'}
+      <CalendarDays aria-hidden="true" /> Choose date and time
     </button>
   )
 
@@ -118,13 +113,11 @@ export default function StudioCheckout({
     <section id="booking-flow" className={styles.checkout} aria-labelledby="checkout-heading">
       <header ref={heading} tabIndex={-1} className={styles.heading}>
         {paymentMode === 'sandbox' && <p className={styles.notice}>Test checkout · Sample rates</p>}
-        {!pricing && !checkoutAvailable && <p className={styles.notice}>Request a booking and the studio will confirm availability by email.</p>}
-        <h2 id="checkout-heading">{pricing ? 'Build your price' : steps[step]}</h2>
-        {!pricing && (
-          <ol className={styles.steps} aria-label="Booking progress">
-            {steps.map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}>{label}</li>)}
-          </ol>
-        )}
+        {!checkoutAvailable && <p className={styles.notice}>Request a booking and the studio will confirm availability by email.</p>}
+        <h2 id="checkout-heading">{steps[step]}</h2>
+        <ol className={styles.steps} aria-label="Booking progress">
+          {steps.map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}>{label}</li>)}
+        </ol>
       </header>
 
       <div className={styles.columns}>
