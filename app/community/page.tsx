@@ -1,4 +1,4 @@
-import { Clapperboard, Headphones, MicVocal, Music } from 'lucide-react'
+import { ArrowRight, Clapperboard, Headphones, MicVocal, Music } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -37,24 +37,18 @@ const otherGatherings = [
   { title: 'Pre-Concert Shows', Icon: Music },
   { title: 'Listening Sessions', Icon: Headphones },
 ]
-const levels = [18, 34, 25, 54, 40, 77, 100, 61, 84, 47, 57, 32, 17]
 
 export default function CommunityPage() {
   return (
     <SitePage title="Community" image="community" description="A place for Mbarara’s artists, makers and storytellers to meet and learn together.">
       <section id="what-happens-here" className={styles.section} aria-labelledby="community-gatherings">
         <header className={styles.heading}>
-          <div>
-            <h2 id="community-gatherings">What happens here</h2>
-            <p>Our gatherings bring together musicians, producers, designers, filmmakers, worship teams and other creatives.</p>
-          </div>
-          <div className={styles.waveform} aria-hidden="true">
-            {levels.map((level) => <span key={level} style={{ height: `${level}%` }} />)}
-          </div>
+          <h2 id="community-gatherings">What happens here</h2>
+          <p>Our gatherings bring together musicians, producers, designers, filmmakers, worship teams and other creatives.</p>
         </header>
 
         <figure>
-          <ul className={styles.gallery} aria-label="Featured gatherings">
+          <ul className={styles.gallery} role="list" aria-label="Featured gatherings">
             {featuredGatherings.map(({ title, description, image, alt }) => (
               <li className={styles.frame} key={title}>
                 <Image src={image} alt={alt} fill unoptimized />
@@ -69,12 +63,14 @@ export default function CommunityPage() {
         </figure>
 
         <div className={styles.more}>
-          <ul className={styles.gatherings} aria-label="More gatherings">
+          <ul className={styles.gatherings} role="list" aria-label="More gatherings">
             {otherGatherings.map(({ title, Icon }) => (
-              <li key={title}><Icon aria-hidden="true" /> {title}</li>
+              <li key={title}><Icon aria-hidden="true" /><span>{title}</span></li>
             ))}
           </ul>
-          <Link href="/about" className={styles.aboutLink}>Learn about 202One</Link>
+          <Link href="/about" className={styles.aboutLink}>
+            Learn about 202One <ArrowRight aria-hidden="true" />
+          </Link>
         </div>
       </section>
     </SitePage>
