@@ -2,17 +2,15 @@ import { MapPin, SlidersHorizontal } from 'lucide-react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SitePage from '@/app/components/SitePage'
-import StudioPlanIcon from '@/app/components/StudioPlanIcon'
+import StudioBookingCards from '@/app/components/StudioBookingCards'
 import WorkGrid from '@/app/components/WorkGrid'
 import styles from '@/app/components/Site.module.css'
-import { bookingHref, plans, ugx, type StudioPlan } from '@/lib/studio-quote'
 
 export const metadata: Metadata = {
   title: 'The Studio | 202One Studio',
   description: 'Book private space, recording sessions, and creative services at 202One Studio in Mbarara, Uganda.',
 }
 
-const studioOptions: StudioPlan[] = ['space', 'session', 'production']
 const equipment = ['Vocal booth', 'Recording console', 'Instrument backline', 'Multi-camera setup', 'Creative lighting rig', 'Lounge and community space']
 
 export default function StudioPage() {
@@ -27,31 +25,18 @@ export default function StudioPage() {
         </Link>
       }
     >
-      <section className={`${styles.container} ${styles.section}`} aria-labelledby="studio-services">
-        <div className={styles.sectionHeading}><h2 id="studio-services">Book space or a session</h2></div>
-        <div className={styles.infoGrid}>
-          {studioOptions.map((tier) => (
-            <article key={tier} className={styles.infoCard}>
-              <h3 className={styles.iconLabel}>
-                <StudioPlanIcon plan={tier} /> {plans[tier].title}
-              </h3>
-              <p>{plans[tier].description}</p>
-              <p className={styles.rate}>{ugx(plans[tier].hourly)} / hour</p>
-              <Link href={bookingHref({ tier, hours: 1, extras: [] })} className={styles.textLink}>Customize this package</Link>
-            </article>
-          ))}
-        </div>
+      <section className={`${styles.container} ${styles.studioRates}`} aria-labelledby="studio-services">
+        <div className={styles.studioRatesHeading}><h2 id="studio-services">Book space or a session</h2></div>
+        <StudioBookingCards />
       </section>
-      <section className={`${styles.altSection} ${styles.section}`} aria-labelledby="studio-sections">
-        <div className={styles.container}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <h2 id="studio-sections">Creative services</h2>
-              <p>Combine videography, photography, graphics, and audio in the same booking, or book a service on its own.</p>
-            </div>
+      <section className={`${styles.container} ${styles.creativeServices}`} aria-labelledby="studio-sections">
+        <div className={styles.creativeServicesHeading}>
+          <div>
+            <h2 id="studio-sections">Creative services</h2>
+            <p>Combine videography, photography, graphics, and audio in the same booking, or book a service on its own.</p>
           </div>
-          <WorkGrid />
         </div>
+        <WorkGrid showExploreAction />
       </section>
       <section className={`${styles.container} ${styles.section} ${styles.copy}`} aria-labelledby="studio-equipment">
         <h2 id="studio-equipment">Inside the studio</h2>

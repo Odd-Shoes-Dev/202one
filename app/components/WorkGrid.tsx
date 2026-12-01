@@ -12,32 +12,32 @@ const categoryIcons = {
   'audio-video-services': Clapperboard,
 } satisfies Record<CategorySlug, LucideIcon>
 
-export default function WorkGrid({ exclude, home = false }: { exclude?: CategorySlug; home?: boolean }) {
+export default function WorkGrid({ exclude, showExploreAction = false }: { exclude?: CategorySlug; showExploreAction?: boolean }) {
   return (
-    <div className={home ? styles.homeWorkGrid : styles.workGrid}>
+    <div className={showExploreAction ? styles.creativeServicesGrid : styles.workGrid}>
       {Object.entries(categories).filter(([slug]) => slug !== exclude).map(([slug, category]) => {
         const Icon = categoryIcons[slug as CategorySlug]
         const href = `/work/${slug}`
         const image = <Image src={studioImage(category.image)} alt="" fill unoptimized />
 
-        if (home) {
-          const descriptionId = `home-work-${slug}-description`
+        if (showExploreAction) {
+          const descriptionId = `creative-service-${slug}-description`
 
           return (
             <Link
               href={href}
               key={slug}
-              className={styles.homeWorkCard}
+              className={styles.creativeServicesCard}
               aria-label={`Explore service — ${category.title}`}
               aria-describedby={descriptionId}
             >
-              <div className={styles.homeWorkImage}>{image}</div>
-              <h3 className={styles.homeWorkTitle}>
+              <div className={styles.creativeServicesImage}>{image}</div>
+              <h3 className={styles.creativeServicesTitle}>
                 <Icon aria-hidden="true" />
                 <span>{category.title}</span>
               </h3>
               <p id={descriptionId}>{category.description}</p>
-              <span className={styles.homeWorkAction}>
+              <span className={styles.creativeServicesAction}>
                 Explore service <ArrowRight aria-hidden="true" />
               </span>
             </Link>
