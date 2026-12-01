@@ -461,7 +461,8 @@
 }
 
 .studioRates,
-.creativeServices {
+.creativeServices,
+.studioFacilities {
   --card-icon-size: 22px;
   --card-icon-gap: .625rem;
   padding-block: clamp(1.75rem, 3.4vw, 3.25rem);
@@ -472,10 +473,13 @@
 .studioRates,
 .studioRates *,
 .creativeServices,
-.creativeServices * { border-radius: 0; }
+.creativeServices *,
+.studioFacilities,
+.studioFacilities * { border-radius: 0; }
 
 .studioRates svg:global(.lucide),
-.creativeServices svg:global(.lucide) {
+.creativeServices svg:global(.lucide),
+.studioFacilities svg:global(.lucide) {
   background-color: transparent;
   border-radius: 0;
   box-shadow: none;
@@ -483,10 +487,12 @@
 }
 
 .studioRatesHeading,
-.creativeServicesHeading { margin-block-end: clamp(1rem, 2vw, 1.75rem); }
+.creativeServicesHeading,
+.studioFacilitiesHeading { margin-block-end: clamp(1rem, 2vw, 1.75rem); }
 
 .studioRatesHeading h2,
-.creativeServicesHeading h2 {
+.creativeServicesHeading h2,
+.studioFacilitiesHeading h2 {
   font-family: var(--serif);
   font-size: clamp(2rem, 4.1vw, 3.75rem);
   line-height: 1.02;
@@ -494,7 +500,8 @@
 }
 
 .studioRatesHeading p,
-.creativeServicesHeading p {
+.creativeServicesHeading p,
+.studioFacilitiesHeading p {
   margin-block-start: .5rem;
   color: var(--site-muted);
   line-height: 1.45;
@@ -581,7 +588,8 @@
 }
 
 .studioBookButton,
-.creativeServicesAction {
+.creativeServicesAction,
+.studioVisitButton {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -597,14 +605,17 @@
 }
 
 .studioBookButton svg,
-.creativeServicesAction svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
+.creativeServicesAction svg,
+.studioVisitButton svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
 .studioRates .studioBookButton:focus-visible,
 .creativeServices .creativeServicesCard:focus-visible,
-.creativeServices .creativeServicesHeading a:focus-visible { outline-color: var(--site-black); outline-offset: 3px; }
+.creativeServices .creativeServicesHeading a:focus-visible,
+.studioFacilities .studioVisitButton:focus-visible { outline-color: var(--site-black); outline-offset: 3px; }
 
 @media (hover: hover) {
   .studioBookButton:hover,
-  .creativeServicesCard:hover .creativeServicesAction { background: var(--site-orange); }
+  .creativeServicesCard:hover .creativeServicesAction,
+  .studioVisitButton:hover { background: var(--site-orange); }
 }
 
 @media (max-width: 59.999rem) {
@@ -613,13 +624,15 @@
 
 @media (max-width: 42rem) {
   .studioRates,
-  .creativeServices {
+  .creativeServices,
+  .studioFacilities {
     padding-inline: clamp(.75rem, 3.75vw, 1rem);
     padding-block: 1.625rem;
   }
 
   .studioRatesHeading p,
-  .creativeServicesHeading p { font-size: .9375rem; }
+  .creativeServicesHeading p,
+  .studioFacilitiesHeading p { font-size: .9375rem; }
 
   .studioRateCards {
     grid-template-columns: minmax(0, 1fr);
@@ -727,6 +740,55 @@
   .creativeServicesAction { font-size: .875rem; }
   .creativeServicesAction { margin-block-start: .75rem; padding-inline: .625rem; }
   .creativeServicesAction svg { inline-size: 1rem; block-size: 1rem; }
+}
+
+.studioFacilityList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  column-gap: clamp(1rem, 3vw, 3rem);
+  list-style: none;
+}
+
+.studioFacilityList li {
+  display: grid;
+  grid-template-columns: var(--card-icon-size) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--card-icon-gap);
+  min-block-size: 3rem;
+  padding-block: .625rem;
+  border-block-end: 1px solid #e5e5e5;
+  font-size: clamp(.9375rem, 1.3vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.studioFacilityList svg {
+  inline-size: var(--card-icon-size);
+  block-size: var(--card-icon-size);
+  stroke-width: 1.85;
+}
+
+.studioVisitButton {
+  inline-size: fit-content;
+  justify-content: flex-start;
+  margin-block-start: clamp(1.125rem, 2vw, 1.625rem);
+}
+
+.studioVisitButton svg:last-child { margin-inline-start: .375rem; }
+
+@media (min-width: 32rem) {
+  .studioFacilityList { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 64rem) {
+  .studioFacilityList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 42rem) {
+  .studioVisitButton { inline-size: 100%; }
+  .studioVisitButton svg:last-child { margin-inline-start: auto; }
 }
 
 .featuredSession {
