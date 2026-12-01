@@ -500,10 +500,8 @@
   display: flex;
   flex-direction: column;
   padding: clamp(1rem, 1.85vw, 1.75rem);
-  border: 1px solid var(--site-line);
-  border-block-start-color: var(--site-ink);
+  border: 1px solid #e5e5e5;
   background: var(--site-white);
-  transition: border-color .18s ease;
 }
 
 .studioCardIntro {
@@ -585,10 +583,8 @@
 
 .studioBookButton svg { flex: none; inline-size: 1.125rem; block-size: 1.125rem; }
 .studioRates .studioBookButton:focus-visible { outline-color: var(--site-black); outline-offset: 3px; }
-.studioRateCard:focus-within { border-color: var(--site-control-line); }
 
 @media (hover: hover) {
-  .studioRateCard:hover { border-color: var(--site-control-line); }
   .studioBookButton:hover { background: var(--site-orange); }
 }
 
