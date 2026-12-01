@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { bookingHref, plans, ugx } from '@/lib/studio-quote'
@@ -37,26 +38,40 @@ export default function Home() {
           </div>
         </div>
       </section>
-      <section className={`${styles.container} ${styles.section}`} id="studio-time" aria-labelledby="home-studio-rates">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="home-studio-rates">Book studio time</h2>
-            <p>Choose a room for rehearsal or bring in an engineer or producer.</p>
-          </div>
+      <section className={`${styles.container} ${styles.studioRates}`} id="studio-time" aria-labelledby="home-studio-rates">
+        <div className={styles.studioRatesHeading}>
+          <h2 id="home-studio-rates">Book studio time</h2>
+          <p>Choose a room for rehearsal or bring in an engineer or producer.</p>
         </div>
-        <div className={`${styles.infoGrid} ${styles.studioRateCards}`}>
-          {studioOptions.map((tier) => (
-            <article key={tier} className={styles.infoCard}>
-              <h3 className={styles.iconLabel}>
-                <StudioPlanIcon plan={tier} /> {plans[tier].title}
-              </h3>
-              <p>{plans[tier].description}</p>
-              <p className={styles.rate}>{ugx(plans[tier].hourly)} / hour</p>
-              <Link href={bookingHref({ tier, hours: 1, extras: [] })} className={styles.textLink}>
-                Choose {plans[tier].title.toLowerCase()}
-              </Link>
-            </article>
-          ))}
+        <div className={styles.studioRateCards}>
+          {studioOptions.map((tier) => {
+            const { title, description, hourly } = plans[tier]
+            const titleId = `home-studio-plan-${tier}`
+
+            return (
+              <article key={tier} className={styles.studioRateCard} aria-labelledby={titleId}>
+                <div className={styles.studioCardIntro}>
+                  <span className={styles.studioCardIcon}><StudioPlanIcon plan={tier} /></span>
+                  <div className={styles.studioCardCopy}>
+                    <h3 id={titleId}>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </div>
+                <div className={styles.studioCardBooking}>
+                  <p className={styles.studioCardPrice}>
+                    <strong>{ugx(hourly)}</strong> <span>/ hour</span>
+                  </p>
+                  <Link
+                    href={bookingHref({ tier, hours: 1, extras: [] })}
+                    className={styles.studioBookButton}
+                    aria-label={`Book now — ${title}`}
+                  >
+                    Book now <ArrowRight aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </section>
       <FeaturedSession home />
