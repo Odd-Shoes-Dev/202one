@@ -2,13 +2,17 @@
 
 import { ArrowRight, ClipboardList, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { addons, bookingHref, durationOptions, plans, quoteLines, readQuote, ugx, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
 import StudioPlanIcon from './StudioPlanIcon'
 import site from './Site.module.css'
 import styles from './StudioPriceBuilder.module.css'
 
+const subscribeToHydration = () => () => {}
+
 export default function StudioPriceBuilder() {
+  // The browser can change native radios before React can update their price.
+  const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false)
   const [quote, setQuote] = useState(() => readQuote({}))
   const lines = quoteLines(quote)
   const total = lines.reduce((sum, line) => sum + line.amount, 0)
@@ -41,7 +45,7 @@ export default function StudioPriceBuilder() {
     <section id="booking-flow" className={styles.builder} aria-labelledby="price-builder-heading">
       <h2 id="price-builder-heading">Build your price</h2>
 
-      <fieldset className={styles.selection}>
+      <fieldset className={styles.selection} disabled={!ready} aria-busy={!ready}>
         <legend>Choose a starting point</legend>
         <div className={styles.planGrid}>
           {Object.entries(plans).map(([id, plan]) => (

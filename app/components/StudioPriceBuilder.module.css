@@ -69,6 +69,8 @@
   background: var(--site-orange-soft);
 }
 
+.selection:disabled .plan { color: var(--site-muted); cursor: wait; }
+
 .plan:has(input:focus-visible) {
   outline: 2px solid var(--site-black);
   outline-offset: 2px;
