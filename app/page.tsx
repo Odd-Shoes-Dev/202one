@@ -51,11 +51,11 @@ export default function Home() {
             return (
               <article key={tier} className={styles.studioRateCard} aria-labelledby={titleId}>
                 <div className={styles.studioCardIntro}>
-                  <span className={styles.studioCardIcon}><StudioPlanIcon plan={tier} /></span>
-                  <div className={styles.studioCardCopy}>
-                    <h3 id={titleId}>{title}</h3>
-                    <p>{description}</p>
-                  </div>
+                  <h3 id={titleId}>
+                    <StudioPlanIcon plan={tier} />
+                    <span>{title}</span>
+                  </h3>
+                  <p>{description}</p>
                 </div>
                 <div className={styles.studioCardBooking}>
                   <p className={styles.studioCardPrice}>

@@ -33,7 +33,7 @@ export default function WorkGrid({ exclude, home = false }: { exclude?: Category
             >
               <div className={styles.homeWorkImage}>{image}</div>
               <h3 className={styles.homeWorkTitle}>
-                <span className={styles.studioCardIcon}><Icon aria-hidden="true" /></span>
+                <Icon aria-hidden="true" />
                 <span>{category.title}</span>
               </h3>
               <p id={descriptionId}>{category.description}</p>

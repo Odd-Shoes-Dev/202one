@@ -462,6 +462,8 @@
 
 .studioRates,
 .homeWork {
+  --card-icon-size: 22px;
+  --card-icon-gap: .625rem;
   padding-block: clamp(1.75rem, 3.4vw, 3.25rem);
   background: var(--site-white);
   color: var(--site-black);
@@ -474,8 +476,10 @@
 
 .studioRates svg:global(.lucide),
 .homeWork svg:global(.lucide) {
+  background-color: transparent;
   border-radius: 0;
   box-shadow: none;
+  color: inherit;
 }
 
 .studioRatesHeading,
@@ -512,32 +516,35 @@
 }
 
 .studioCardIntro {
-  display: grid;
-  gap: .75rem;
   padding-block-end: clamp(.9rem, 1.5vw, 1.3rem);
 }
 
-.studioCardIcon {
+.studioCardIntro h3,
+.homeWorkTitle {
   display: grid;
-  place-items: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  background: var(--site-orange-soft);
+  grid-template-columns: var(--card-icon-size) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--card-icon-gap);
+  line-height: max(1.16em, var(--card-icon-size));
 }
 
-.studioCardIcon svg {
-  inline-size: 1.375rem;
-  block-size: 1.375rem;
-  stroke-width: 1.7;
+.studioCardIntro h3 > svg,
+.homeWorkTitle > svg {
+  inline-size: var(--card-icon-size);
+  block-size: var(--card-icon-size);
+  margin-block-start: calc((1lh - var(--card-icon-size)) / 2);
+  stroke-width: 1.85;
 }
 
-.studioCardCopy h3 {
+.studioCardIntro h3 > span,
+.homeWorkTitle > span { overflow-wrap: anywhere; }
+
+.studioCardIntro h3 {
   font-size: clamp(1.2rem, 1.7vw, 1.55rem);
-  line-height: 1.16;
   letter-spacing: -.04em;
 }
 
-.studioCardCopy p {
+.studioCardIntro p {
   margin-block-start: .4rem;
   color: var(--site-muted);
   font-size: .975rem;
@@ -622,17 +629,14 @@
 
   .studioRateCard { padding: .75rem; }
 
-  .studioCardIntro {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: .625rem;
-    padding-block-end: .75rem;
-  }
+  .studioCardIntro { padding-block-end: .75rem; }
 
-  .studioCardIcon { inline-size: 2.25rem; block-size: 2.25rem; }
-  .studioCardIcon svg { inline-size: 1.125rem; block-size: 1.125rem; }
-  .studioCardCopy h3 { font-size: 1.125rem; }
-  .studioCardCopy p { margin-block-start: .25rem; font-size: .875rem; }
+  .studioCardIntro h3 { font-size: 1.125rem; }
+  .studioCardIntro p {
+    margin-block-start: .25rem;
+    margin-inline-start: calc(var(--card-icon-size) + var(--card-icon-gap));
+    font-size: .875rem;
+  }
 
   .studioCardBooking {
     flex-flow: row wrap;
@@ -687,23 +691,10 @@
 .homeWorkImage img { object-fit: cover; }
 
 .homeWorkTitle {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: .625rem;
   margin: var(--service-card-padding) var(--service-card-padding) .5rem;
   font-size: clamp(1.0625rem, 1.55vw, 1.375rem);
-  line-height: 1.16;
   letter-spacing: -.035em;
 }
-
-.homeWorkTitle .studioCardIcon {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-}
-
-.homeWorkTitle .studioCardIcon svg { inline-size: 1.125rem; block-size: 1.125rem; }
-.homeWorkTitle > span:last-child { padding-block-start: .32rem; overflow-wrap: anywhere; }
 
 .homeWorkCard > p {
   margin-inline: var(--service-card-padding);
@@ -732,9 +723,6 @@
 }
 
 @media (max-width: 42rem) {
-  .homeWorkTitle { gap: .5rem; }
-  .homeWorkTitle .studioCardIcon { inline-size: 1.875rem; block-size: 1.875rem; }
-  .homeWorkTitle .studioCardIcon svg { inline-size: 1rem; block-size: 1rem; }
   .homeWorkCard > p,
   .homeWorkAction { font-size: .875rem; }
   .homeWorkAction { margin-block-start: .75rem; padding-inline: .625rem; }
