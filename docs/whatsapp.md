@@ -1,6 +1,6 @@
 # WhatsApp booking confirmations
 
-Apply `neon/migrations/010_add_booking_whatsapp.sql` to the Neon database used by production before enabling the sender in Vercel.
+Apply `db/migrations/010_add_booking_whatsapp.sql` to the Neon database used by production before enabling the sender in Vercel.
 
 Register the studio's sender in [WhatsApp Manager](https://business.facebook.com/wa/manage/home/) and submit a **Utility** template with positional variables. Use the name `studio_booking_confirmed` and English (US). The template body must match this parameter order.
 

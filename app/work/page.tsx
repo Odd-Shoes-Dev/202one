@@ -1,3 +1,4 @@
+import { studioCatalog } from '@/lib/studio-catalog'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import PhotographyPackages from '@/app/components/PhotographyPackages'
@@ -8,7 +9,7 @@ import styles from '@/app/components/Site.module.css'
 import catalog from '@/app/components/Services.module.css'
 import { eventPackages, type EventItem } from '@/lib/event-quote'
 import { categories } from '@/lib/portfolio'
-import { addons, bookingHref, plans, ugx } from '@/lib/studio-quote'
+import { addons, bookingHref, ugx } from '@/lib/studio-quote'
 
 export const metadata: Metadata = {
   title: 'Studio Services | 202One Studio',
@@ -20,7 +21,8 @@ const musicLesson = eventPackages[0].items[0]
 const extraEventServices = eventPackages.flatMap(({ items }) => Array.from<EventItem>(items))
   .filter(({ id }) => id !== musicLesson.id && !Object.hasOwn(addons, id))
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const { plans } = await studioCatalog()
   return (
     <SitePage
       title="Studio Services"

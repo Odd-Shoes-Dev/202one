@@ -3,22 +3,22 @@
 import { ArrowRight, ClipboardList, Minus, Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useState, useSyncExternalStore } from 'react'
-import { addons, bookingHref, durationOptions, plans, quoteLines, readQuote, ugx, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
+import { addons, bookingHref, durationOptions, type StudioCatalog, quoteLines, readQuote, ugx, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
 import StudioPlanIcon from './StudioPlanIcon'
 import site from './Site.module.css'
 import styles from './StudioPriceBuilder.module.css'
 
 const subscribeToHydration = () => () => {}
 
-export default function StudioPriceBuilder() {
+export default function StudioPriceBuilder({ catalog }: { catalog: StudioCatalog }) {
   // The browser can change native radios before React can update their price.
   const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false)
   const [quote, setQuote] = useState(() => readQuote({}))
-  const lines = quoteLines(quote)
+  const lines = quoteLines(quote, catalog)
   const total = lines.reduce((sum, line) => sum + line.amount, 0)
   const hoursLabel = `${quote.hours} ${quote.hours === 1 ? 'hour' : 'hours'}`
   const durationIndex = durationOptions.indexOf(quote.hours)
-  const href = quote.tier && total > 0 ? bookingHref({ ...quote, tier: quote.tier }) : null
+  const href = quote.tier && lines.length > 0 ? bookingHref({ ...quote, tier: quote.tier }) : null
 
   function changeDuration(offset: -1 | 1) {
     setQuote((previous) => {
@@ -48,7 +48,7 @@ export default function StudioPriceBuilder() {
       <fieldset className={styles.selection} disabled={!ready} aria-busy={!ready}>
         <legend>Choose a starting point</legend>
         <div className={styles.planGrid}>
-          {Object.entries(plans).map(([id, plan]) => (
+          {Object.entries(catalog.plans).map(([id, plan]) => (
             <label className={styles.plan} key={id}>
               <input
                 type="radio"

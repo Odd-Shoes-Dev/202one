@@ -20,12 +20,13 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
 
   async function create() {
     setLoading('create')
-    await fetch('/api/admin/promotions', {
+    const response = await fetch('/api/admin/promotions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ...form, ends_at: form.ends_at || undefined }),
     })
     setLoading(null)
+    if (!response.ok) return alert('Enter a valid positive discount and expiry date.')
     setAdding(false)
     setForm(empty)
     router.refresh()
@@ -38,8 +39,9 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
     router.refresh()
   }
 
-  const active = promotions.filter(p => p.is_active)
-  const inactive = promotions.filter(p => !p.is_active)
+  const now = new Date()
+  const active = promotions.filter(p => p.is_active && (!p.ends_at || new Date(p.ends_at) >= now))
+  const inactive = promotions.filter(p => !active.includes(p))
 
   return (
     <div>
@@ -59,7 +61,7 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
               {p.discount_type === 'percentage' ? `${p.discount_value}% off` : `UGX ${Number(p.discount_value).toLocaleString()} off`}
               {p.applies_to ? ` · ${p.applies_to.join(', ')}` : ' · all tiers'}
             </div>
-            {p.badge_label && <div style={{ fontSize: 12, color: 'var(--concrete)' }}>Badge: "{p.badge_label}"</div>}
+            {p.badge_label && <div style={{ fontSize: 12, color: 'var(--concrete)' }}>Badge: “{p.badge_label}”</div>}
             {p.ends_at && <div style={{ fontSize: 12, color: 'var(--concrete)', marginTop: 4 }}>Expires: {new Date(p.ends_at).toLocaleDateString()}</div>}
           </div>
           <button onClick={() => deactivate(p.id)} disabled={loading === String(p.id)} style={{ background: 'none', border: '1px solid var(--copper)', color: 'var(--copper)', padding: '7px 14px', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}>
@@ -78,7 +80,7 @@ export default function PromotionsEditor({ promotions }: { promotions: Promotion
               <input className={formStyles.input} value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. Student Discount" />
             </div>
             <div className={formStyles.field}>
-              <label className={formStyles.label}>Badge label (shown on landing page)</label>
+              <label className={formStyles.label}>Discount label on quotes</label>
               <input className={formStyles.input} value={form.badge_label} onChange={e => set('badge_label', e.target.value)} placeholder="e.g. STUDENT DISCOUNT — OCT ONLY" />
             </div>
             <div className={formStyles.field}>

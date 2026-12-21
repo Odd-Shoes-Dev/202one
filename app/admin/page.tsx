@@ -1,155 +1,80 @@
+import Link from 'next/link'
+import { ArrowRight, ArrowUpRight, CalendarDays, CalendarCheck, ChevronLeft, ChevronRight, Clock3, FileText, Inbox, Plus } from 'lucide-react'
 import { requireAdmin } from '@/app/actions/auth'
 import { db } from '@/lib/adapters/db'
-import styles from './admin.module.css'
+import { studioToday } from '@/lib/studio-schedule'
+import { balance, billable, studioDate, studioHours } from '@/lib/booking-summary'
+import { ugx } from '@/lib/studio-quote'
+import s from './admin.module.css'
 
-function badge(status: string) {
-  return <span className={`${styles.badge} ${styles[`badge-${status}`]}`}>{status}</span>
-}
-
-function formatDate(d: Date | string) {
-  return new Date(d).toLocaleDateString('en-UG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
-}
-
-function formatTime(d: Date | string) {
-  return new Date(d).toLocaleTimeString('en-UG', { hour: '2-digit', minute: '2-digit' })
-}
-
-export default async function AdminDashboard() {
+const day = 86400000
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
   await requireAdmin()
-
-  const [allBookings] = await Promise.all([
-    db.listBookings(),
-  ])
-
-  const today = new Date()
-  today.setHours(0, 0, 0, 0)
-  const tomorrow = new Date(today)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-
-  const todayBookings = allBookings.filter(b => {
-    const d = new Date(b.starts_at)
-    return d >= today && d < tomorrow
-  })
-
-  const pending = allBookings.filter(b => b.status === 'pending')
-  const confirmed = allBookings.filter(b => b.status === 'confirmed')
-  const total = allBookings.length
-
-  return (
-    <div>
-      <div className={styles.pageHeader}>
-        <span className={styles.pageEyebrow}>OVERVIEW</span>
-        <h1 className={styles.pageTitle}>Dashboard</h1>
-        <p className={styles.pageSub}>
-          {new Date().toLocaleDateString('en-UG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
-        </p>
-      </div>
-
-      {/* Stats */}
-      <div className={styles.statsRow}>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>TODAY</div>
-          <div className={styles.statValue}>{todayBookings.length}</div>
-          <div className={styles.statSub}>booking{todayBookings.length !== 1 ? 's' : ''}</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>PENDING</div>
-          <div className={styles.statValue}>{pending.length}</div>
-          <div className={styles.statSub}>awaiting confirmation</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>CONFIRMED</div>
-          <div className={styles.statValue}>{confirmed.length}</div>
-          <div className={styles.statSub}>upcoming</div>
-        </div>
-        <div className={styles.statCard}>
-          <div className={styles.statLabel}>ALL TIME</div>
-          <div className={styles.statValue}>{total}</div>
-          <div className={styles.statSub}>total bookings</div>
-        </div>
-      </div>
-
-      {/* Pending — needs action */}
-      {pending.length > 0 && (
-        <div className={styles.sectionBlock}>
-          <div className={styles.sectionBlockTitle}>NEEDS ACTION — PENDING</div>
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Artist</th>
-                  <th>Type</th>
-                  <th>Date</th>
-                  <th>Time</th>
-                  <th>Duration</th>
-                  <th>Total</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {pending.map(b => (
-                  <tr key={b.id}>
-                    <td style={{ color: 'var(--sand)' }}>
-                      <div>{b.artist_name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--concrete)', marginTop: 2 }}>{b.email}</div>
-                    </td>
-                    <td style={{ textTransform: 'capitalize' }}>{b.type}</td>
-                    <td>{formatDate(b.starts_at)}</td>
-                    <td>{formatTime(b.starts_at)}</td>
-                    <td>{b.duration_hours}h</td>
-                    <td>UGX {Number(b.total_amount).toLocaleString()}</td>
-                    <td>{badge(b.status)}</td>
-                    <td><a href={`/admin/bookings/${b.id}`} style={{ color: 'var(--gold-bright)', fontSize: 12 }}>View →</a></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Today's bookings */}
-      <div className={styles.sectionBlock}>
-        <div className={styles.sectionBlockTitle}>TODAY&apos;S BOOKINGS</div>
-        {todayBookings.length === 0 ? (
-          <p style={{ color: 'var(--concrete)', fontSize: 14 }}>No bookings today.</p>
-        ) : (
-          <div className={styles.tableWrap}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Artist</th>
-                  <th>Type</th>
-                  <th>Time</th>
-                  <th>Duration</th>
-                  <th>Status</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {todayBookings.map(b => (
-                  <tr key={b.id}>
-                    <td style={{ color: 'var(--sand)' }}>{b.artist_name}</td>
-                    <td style={{ textTransform: 'capitalize' }}>{b.type}</td>
-                    <td>{formatTime(b.starts_at)} – {formatTime(b.ends_at)}</td>
-                    <td>{b.duration_hours}h</td>
-                    <td>{badge(b.status)}</td>
-                    <td><a href={`/admin/bookings/${b.id}`} style={{ color: 'var(--gold-bright)', fontSize: 12 }}>View →</a></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Quick links */}
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-        <a href="/admin/bookings" style={{ fontSize: 13, color: 'var(--gold-bright)', borderBottom: '1px solid var(--gold)', paddingBottom: 2 }}>All bookings →</a>
-        <a href="/admin/pricing" style={{ fontSize: 13, color: 'var(--sand-dim)', borderBottom: '1px solid var(--concrete-line)', paddingBottom: 2 }}>Manage pricing →</a>
-        <a href="/admin/content" style={{ fontSize: 13, color: 'var(--sand-dim)', borderBottom: '1px solid var(--concrete-line)', paddingBottom: 2 }}>Edit content →</a>
-      </div>
+  const [bookings, feedback, { date }] = await Promise.all([db.listBookings(), db.listFeedback(), searchParams])
+  const now = new Date()
+  const today = studioToday(now.getTime())
+  const selected = date && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) ? date : today
+  const stamp = Date.parse(selected)
+  const monday = stamp - ((new Date(stamp).getUTCDay() + 6) % 7) * day
+  const active = bookings.filter(b => ['pending', 'confirmed', 'blocked'].includes(b.status))
+  const onDate = (key: string) => active.filter(b => studioToday(new Date(b.starts_at).getTime()) === key)
+  const pending = active.filter(b => b.status === 'pending').reverse()
+  const due = bookings.filter(b => billable(b) && balance(b) > 0)
+  const cards = [
+    { title: 'Today', value: onDate(today).length, caption: 'Scheduled & requested', icon: CalendarDays, href: '/admin?date=' + today },
+    { title: 'Pending', value: pending.length, caption: 'Awaiting approval', icon: Clock3, href: '/admin/bookings?status=pending' },
+    { title: 'Confirmed', value: active.filter(b => b.status === 'confirmed' && new Date(b.ends_at).getTime() > now.getTime()).length, caption: 'Upcoming bookings', icon: CalendarCheck, href: '/admin/bookings?status=confirmed' },
+    { title: 'Outstanding', value: due.reduce((sum, b) => sum + balance(b), 0).toLocaleString('en-GB'), caption: 'UGX · unpaid balances', icon: FileText, href: '/admin/invoices' },
+  ]
+  const schedule = onDate(selected).reverse()
+  return <>
+    <header className={s.heading}>
+      <div><div className={s.pageEyebrow}>Dashboard</div><h1 className={s.pageTitle}>Studio overview</h1>
+        <p className={s.pageSub}>{studioDate(now, 'full')} · Mbarara, EAT</p></div>
+      <Link className={s.primary} href="/admin/bookings/new"><Plus size={18} /> New booking</Link>
+    </header>
+    <div className={s.statsRow}>
+      {cards.map(({ title, value, caption, icon: Icon, href }) => <Link key={title} href={href} className={s.statCard}>
+        <div><Icon size={18} />{title}<ArrowUpRight size={16} /></div>
+        <strong>{value}</strong><small>{caption}</small>
+      </Link>)}
     </div>
-  )
+    <div className={s.columns}>
+      <section className={s.panel}>
+        <header><h2>Schedule</h2>
+          <div className={s.week}>
+            <Link aria-label="Previous week" href={'/admin?date=' + studioToday(stamp - 7 * day)}><ChevronLeft size={18} /></Link>
+            <Link href="/admin" title="Go to today">{new Date(stamp).toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</Link>
+            <Link aria-label="Next week" href={'/admin?date=' + studioToday(stamp + 7 * day)}><ChevronRight size={18} /></Link>
+          </div>
+        </header>
+        <div className={s.days}>
+          {['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((name, i) => {
+            const key = studioToday(monday + i * day)
+            return <Link key={key} href={'/admin?date=' + key} aria-current={key === selected ? 'date' : undefined} data-busy={onDate(key).length > 0}>
+              {name}<strong>{Number(key.slice(-2))}</strong>
+            </Link>
+          })}
+        </div>
+        {schedule.map(b => <Link className={s.row} key={b.id} href={'/admin/bookings/' + b.id}>
+          <span>{studioHours(b)}</span><strong>{b.artist_name}</strong><span className={s.badge}>{b.status}</span>
+        </Link>)}
+        {!schedule.length && <div className={s.empty}><CalendarDays /><b>No bookings {selected === today ? 'today' : 'on ' + studioDate(new Date(stamp))}</b><Link href="/admin/bookings/new">Add a booking <ArrowRight size={15} /></Link></div>}
+      </section>
+      <section className={s.panel}>
+        <header><h2>Studio inbox</h2><Link href="/admin/feedback">View all <ArrowRight size={16} /></Link></header>
+        {feedback.slice(0, 4).map(f => <Link key={f.id} className={s.row} href={'/admin/feedback#' + f.id}>
+          <div><strong>{f.sender_name || 'Visitor feedback'}</strong><small>{f.message.split('\n')[0].slice(0, 54)}</small></div><small>{studioDate(f.created_at)}</small>
+        </Link>)}
+        {!feedback.length && <div className={s.empty}><Inbox /><b>No messages yet</b><small>Enquiries and feedback will appear here.</small></div>}
+      </section>
+    </div>
+    <section className={s.panel}>
+      <header><h2>Pending requests</h2><Link href="/admin/bookings?status=pending">View all <ArrowRight size={16} /></Link></header>
+      {pending.slice(0, 5).map(b => <Link key={b.id} href={'/admin/bookings/' + b.id} className={s.row}>
+        <strong>{b.artist_name}</strong><span>{b.booking_code}</span><span>{studioDate(b.starts_at)} · {studioHours(b)}</span><b>{ugx(b.total_amount)}</b><ArrowUpRight size={18} />
+      </Link>)}
+      {!pending.length && <p className={s.quiet}>No requests awaiting approval.</p>}
+    </section>
+  </>
 }

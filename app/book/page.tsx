@@ -1,3 +1,4 @@
+import { studioCatalog } from '@/lib/studio-catalog'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import EventPackages from '@/app/components/EventPackages'
@@ -33,7 +34,7 @@ export default async function BookPage({
         {!servicesOnly && <Link href="#events" className={styles.outlineButton}>View event packages</Link>}
       </>}
     >
-      <StudioCheckout key={JSON.stringify(initial)} initial={initial} paymentMode={paymentMode} whatsappAvailable={whatsappAvailable} />
+      <StudioCheckout catalog={await studioCatalog()} key={JSON.stringify(initial)} initial={initial} paymentMode={paymentMode} whatsappAvailable={whatsappAvailable} />
       {!servicesOnly && <EventPackages key={eventItems.join(',')} initialItems={eventItems} />}
     </SitePage>
   )

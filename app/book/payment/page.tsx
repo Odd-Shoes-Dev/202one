@@ -1,3 +1,4 @@
+import { redirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SitePage from '@/app/components/SitePage'
@@ -22,6 +23,7 @@ export default async function PaymentPage({ searchParams }: {
   const reference = typeof params.tx_ref === 'string' ? params.tx_ref : ''
   const id = paymentBookingId(reference)
   const config = pesapalConfig()
+  if (!config) redirect('/book#booking-flow')
   let payment = null
   let unavailable = !process.env.DATABASE_URL
   if (!unavailable && id) {

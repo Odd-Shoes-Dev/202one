@@ -17,7 +17,7 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const packageEnquiry = photographyPackages.flatMap(({ id, title, packages }) =>
     packages.map(({ name }) => ({ id: `${id}-${name.toLowerCase()}`, label: `${title.replace(' Packages', '')} ${name}` })),
   ).find(({ id }) => packageId === id)?.label
-  const email = process.env.STUDIO_CONTACT_EMAIL
+  const email = process.env.STUDIO_EMAIL?.trim() || process.env.STUDIO_CONTACT_EMAIL
   const phone = process.env.STUDIO_CONTACT_PHONE
 
   return (

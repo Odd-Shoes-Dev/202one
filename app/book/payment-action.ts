@@ -16,6 +16,7 @@ export async function openStudioCheckout(input: Parameters<typeof startStudioPay
 }
 
 export async function checkStudioCheckout(reference: string) {
+  if (!pesapalConfig()) return { ended: true }
   const id = typeof reference === 'string' && paymentBookingId(reference)
   if (!id) return { ended: false }
 

@@ -49,10 +49,11 @@ See [`docs/overview.md`](docs/overview.md) for the full project brief.
 ## Getting Started
 
 ```bash
+npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the site.
+Use Node 24. Open the [local website](http://127.0.0.1:3000) or the [studio admin](http://127.0.0.1:3000/admin). The first run creates a private admin password in `.env.local`. See [local PostgreSQL and migrations](docs/migrations.md) and [manual billing and email](docs/admin.md). Neon, automatic email and Pesapal are deferred.
 
 ---
 

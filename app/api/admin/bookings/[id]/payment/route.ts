@@ -11,12 +11,13 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   const { id } = await params
   const { field } = await req.json()
 
+  if (!['deposit', 'full'].includes(field)) return NextResponse.json({ error: 'Invalid payment.' }, { status: 400 })
   try {
     const booking = field === 'deposit'
       ? await bookingService.markDepositPaid(id, 'manual')
       : await bookingService.markFullyPaid(id)
     return NextResponse.json({ success: true, booking })
-  } catch (err) {
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+  } catch {
+    return NextResponse.json({ error: 'Could not record payment. Check the booking status.' }, { status: 409 })
   }
 }

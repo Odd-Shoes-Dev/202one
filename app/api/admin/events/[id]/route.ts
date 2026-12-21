@@ -15,7 +15,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   if (!await guard()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const { id } = await params
   const data = await req.json()
-  if (data.date) data.date = new Date(data.date)
+  if (data.event_date) data.event_date = new Date(data.event_date)
   const event = await db.updateEvent(parseInt(id), data)
   return NextResponse.json({ success: true, event })
 }

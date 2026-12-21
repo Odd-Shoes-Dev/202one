@@ -13,7 +13,7 @@ export default function TheSpace() {
           <div>
             <span className={styles.eyebrow}>THE SPACE</span>
             <h2 className={styles.h2}>Built for the work.</h2>
-            <p className={styles.p}>Every corner of the room is set up to remove friction between an idea and a finished piece of work — whether that's a four-piece band running through a set or a solo vocalist tracking one more take.</p>
+            <p className={styles.p}>Every corner of the room is set up to remove friction between an idea and a finished piece of work — whether that’s a four-piece band running through a set or a solo vocalist tracking one more take.</p>
             <ul className={styles.features}>
               {features.map(f => <li key={f}>{f}</li>)}
             </ul>

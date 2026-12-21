@@ -16,7 +16,7 @@ export default async function ContentPage() {
       <div className={styles.pageHeader}>
         <span className={styles.pageEyebrow}>MANAGE</span>
         <h1 className={styles.pageTitle}>Content</h1>
-        <p className={styles.pageSub}>Control what appears on the landing page.</p>
+        <p className={styles.pageSub}>Manage featured recordings and events on the Community page.</p>
       </div>
 
       <div className={styles.sectionBlock}>

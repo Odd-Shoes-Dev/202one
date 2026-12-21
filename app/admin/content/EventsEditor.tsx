@@ -23,7 +23,7 @@ export default function EventsEditor({ events }: { events: Event[] }) {
     setForm({
       name: e.name,
       description: e.description,
-      event_date: e.event_date ? new Date(e.event_date).toISOString().slice(0, 16) : '',
+      event_date: e.event_date ? new Date(new Date(e.event_date).getTime() + 10800000).toISOString().slice(0, 16) : '',
       is_free: e.is_free,
       rsvp_link: e.rsvp_link ?? '',
     })
@@ -33,7 +33,7 @@ export default function EventsEditor({ events }: { events: Event[] }) {
     return {
       name: form.name,
       description: form.description,
-      event_date: form.event_date ? new Date(form.event_date) : null,
+      event_date: form.event_date ? new Date(form.event_date + ':00+03:00') : null,
       is_free: form.is_free,
       rsvp_link: form.rsvp_link || null,
     }
@@ -83,7 +83,7 @@ export default function EventsEditor({ events }: { events: Event[] }) {
         <input className={pStyles.input} value={form.name} onChange={e => set('name', e.target.value)} />
       </div>
       <div className={pStyles.field}>
-        <label className={pStyles.label}>Date & time</label>
+        <label className={pStyles.label}>Date & time (EAT)</label>
         <input className={pStyles.input} type="datetime-local" value={form.event_date} onChange={e => set('event_date', e.target.value)} />
       </div>
       <div className={pStyles.field} style={{ gridColumn: '1 / -1' }}>
@@ -131,9 +131,9 @@ export default function EventsEditor({ events }: { events: Event[] }) {
             </div>
             {editing === ev.id && (
               <div style={{ background: 'var(--black-soft)', padding: '0 24px 24px', borderTop: '1px solid var(--concrete-line)' }}>
-                <FormFields />
+                {FormFields()}
                 <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-                  <button className={pStyles.btnSave} disabled={!form.name || !!loading} onClick={() => save(ev.id)}>
+                  <button className={pStyles.btnSave} disabled={!form.name || !form.event_date || !!loading} onClick={() => save(ev.id)}>
                     {loading === `save-${ev.id}` ? 'Saving...' : 'Save'}
                   </button>
                   <button className={pStyles.btnCancel} onClick={() => { setEditing(null); setForm(empty) }}>Cancel</button>
@@ -146,9 +146,9 @@ export default function EventsEditor({ events }: { events: Event[] }) {
 
       {adding ? (
         <div style={{ border: '1px solid var(--concrete-line)', padding: '24px' }}>
-          <FormFields />
+          {FormFields()}
           <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
-            <button className={pStyles.btnSave} disabled={!form.name || !!loading} onClick={create}>
+            <button className={pStyles.btnSave} disabled={!form.name || !form.event_date || !!loading} onClick={create}>
               {loading === 'create' ? 'Adding...' : 'Add event'}
             </button>
             <button className={pStyles.btnCancel} onClick={() => { setAdding(false); setForm(empty) }}>Cancel</button>

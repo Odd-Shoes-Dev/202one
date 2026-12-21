@@ -23,12 +23,13 @@ export default function PricingEditor({ pricing }: { pricing: PricingTier[] }) {
 
   async function save(tier: string) {
     setLoading(tier)
-    await fetch(`/api/admin/pricing/${tier}`, {
+    const response = await fetch(`/api/admin/pricing/${tier}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form[tier]),
     })
     setLoading(null)
+    if (!response.ok) return alert("Could not save this tier. Check the hourly rate.")
     setEditing(null)
     router.refresh()
   }

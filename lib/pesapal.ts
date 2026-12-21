@@ -1,11 +1,14 @@
 import 'server-only'
 
+// Deferred checkout endpoints.
+/*
 const apiOrigins = {
   sandbox: 'https://cybqa.pesapal.com/pesapalv3/api/',
   live: 'https://pay.pesapal.com/v3/api/',
 }
 
-export type PesapalEnvironment = keyof typeof apiOrigins
+*/
+export type PesapalEnvironment = 'sandbox' | 'live'
 export type PesapalConfig = {
   environment: PesapalEnvironment
   consumerKey: string
@@ -23,6 +26,10 @@ export function readPesapalTrackingId(value: unknown) {
 }
 
 export function pesapalConfig(): PesapalConfig | null {
+  // Deferred until hosted checkout is approved. Credentials alone cannot enable it.
+  // See docs/pesapal.md before restoring the configuration below.
+  return null
+  /*
   const environment = process.env.PESAPAL_ENVIRONMENT?.trim()
   const consumerKey = process.env.PESAPAL_CONSUMER_KEY?.trim()
   const consumerSecret = process.env.PESAPAL_CONSUMER_SECRET?.trim()
@@ -39,6 +46,7 @@ export function pesapalConfig(): PesapalConfig | null {
   } catch {
     return null
   }
+  */
 }
 
 export class PesapalCheckoutRejected extends Error {}

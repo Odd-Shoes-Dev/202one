@@ -1,9 +1,11 @@
 // ── Bookings ──────────────────────────────────────────────────────────────────
 
 export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled' | 'failed' | 'blocked'
-export type BookingType = 'space' | 'session' | 'production' | 'event' | 'blocked'
+export type BookingType = 'space' | 'session' | 'production' | 'event' | 'services' | 'blocked'
 
 export interface Booking {
+  booking_code: string
+  items: { title: string; amount: number }[]
   id: string
   type: BookingType
   status: BookingStatus
@@ -26,6 +28,8 @@ export interface Booking {
 }
 
 export interface BookingInput {
+  submission_id?: string
+  items?: Booking['items']
   type: BookingType
   artist_name: string
   email: string
@@ -126,9 +130,11 @@ export interface EventInput {
 // ── Studio Sessions ───────────────────────────────────────────────────────────
 
 export interface StudioFeedback {
+  reply_email: string | null
+  sender_name: string | null
   id: string
   message: string
-  created_at: string
+  created_at: Date
 }
 
 export interface StudioSession {

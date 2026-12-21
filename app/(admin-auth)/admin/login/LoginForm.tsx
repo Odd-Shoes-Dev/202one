@@ -28,6 +28,8 @@ export default function LoginForm() {
     <form onSubmit={handleSubmit} className={styles.form}>
       <input
         type="password"
+        autoComplete="current-password"
+        aria-label="Admin password"
         className={styles.input}
         placeholder="Admin password"
         value={password}

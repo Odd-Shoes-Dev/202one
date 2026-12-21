@@ -1,3 +1,4 @@
+import { connection } from 'next/server'
 import Link from 'next/link'
 import { db } from '@/lib/adapters/db'
 import styles from './Site.module.css'
@@ -29,7 +30,7 @@ function parseVideo(url: string) {
 }
 
 export default async function FeaturedSession({ home = false }: { home?: boolean }) {
-  if (!process.env.DATABASE_URL) return null
+  await connection()
 
   const session = await db.getFeaturedSession().catch(() => null)
   const video = session?.video_url ? parseVideo(session.video_url) : null

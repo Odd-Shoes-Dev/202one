@@ -1,64 +1,49 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { requireAdmin } from '@/app/actions/auth'
 import { db } from '@/lib/adapters/db'
-import { notFound } from 'next/navigation'
+import { balance, billable, studioDate, studioHours } from '@/lib/booking-summary'
+import { ugx } from '@/lib/studio-quote'
 import BookingActions from './BookingActions'
-import styles from '../../admin.module.css'
+import ManualEmail from '../../ManualEmail'
+import s from '../../admin.module.css'
 
-function badge(status: string) {
-  return <span className={`${styles.badge} ${styles[`badge-${status}`]}`}>{status}</span>
-}
-
-function fmt(d: Date | string) {
-  return new Date(d).toLocaleDateString('en-UG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-}
-function fmtTime(d: Date | string) {
-  return new Date(d).toLocaleTimeString('en-UG', { hour: '2-digit', minute: '2-digit' })
-}
-
-export default async function BookingDetailPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function BookingPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin()
   const { id } = await params
-  const booking = await db.getBooking(id)
-  if (!booking) notFound()
-
-  return (
-    <div style={{ maxWidth: 720 }}>
-      <div className={styles.pageHeader}>
-        <span className={styles.pageEyebrow}><a href="/admin/bookings" style={{ color: 'var(--concrete)' }}>BOOKINGS</a> / DETAIL</span>
-        <h1 className={styles.pageTitle}>{booking.artist_name}</h1>
-        <div style={{ marginTop: 10, display: 'flex', gap: 12, alignItems: 'center' }}>
-          {badge(booking.status)}
-          <span style={{ fontSize: 12, color: 'var(--concrete)' }}>{booking.id}</span>
+  if (!/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) notFound()
+  const b = await db.getBooking(id)
+  if (!b) notFound()
+  const when = studioDate(b.starts_at) + ' · ' + studioHours(b) + ' EAT'
+  const subject = '202One Studio · Booking ' + b.booking_code + ' · ' + b.status
+  const status = b.status === 'pending' ? 'We received your request and will confirm availability by email.' : 'Your booking is ' + b.status + '.'
+  const message = ['Hi ' + b.artist_name + ',', '', status, 'Booking code: ' + b.booking_code, when, 'Service: ' + b.type,
+    ...(billable(b) ? ['Total: ' + ugx(b.total_amount), 'Balance: ' + ugx(balance(b))] : []), '', '202One Studio', 'Mbarara, Uganda'].join('\n')
+  return <>
+    <header className={s.heading}>
+      <div><Link className={s.pageEyebrow} href="/admin/bookings">Bookings / {b.booking_code}</Link>
+        <h1 className={s.pageTitle}>{b.artist_name}</h1><p className={s.pageSub}>{b.email} · {when}</p></div>
+      {billable(b) && <Link className={s.button} href={'/admin/invoices/' + id}>View invoice</Link>}
+    </header>
+    <div className={s.columns}>
+      <section className={s.panel}>
+        <header><h2>Booking details</h2><span className={s.badge + ' ' + s['badge-' + b.status]}>{b.status}</span></header>
+        <div className={s.row}><strong>{b.type}</strong><span>{Number(b.duration_hours)} h · {when}</span></div>
+        {b.phone && <div className={s.row}>Phone <span>{b.phone}</span></div>}
+        {b.items.map((item,i) => <div className={s.row} key={i}><span>{item.title}</span><span>{ugx(item.amount)}</span></div>)}
+        <div className={s.row}><strong>Total</strong><strong>{ugx(b.total_amount)}</strong></div>
+        <div className={s.row}>Deposit · {ugx(b.deposit_amount)}<b>{b.full_paid ? 'Fully paid' : b.deposit_paid ? 'Deposit paid' : 'Unpaid'}</b></div>
+        {billable(b) && <div className={s.row}>Outstanding <b>{ugx(balance(b))}</b></div>}
+        {b.notes && <div className={s.row}><b>Client notes</b><p>{b.notes}</p></div>}
+        <div className={s.quiet}>Requested {studioDate(b.created_at)} {b.payment_ref && '· Payment ref ' + b.payment_ref}</div>
+      </section>
+      <section className={s.panel}>
+        <header><h2>Manage booking</h2></header>
+        <div className={s.padded + ' ' + s.form}>
+          <BookingActions booking={b} />
+          <ManualEmail key={message} label="Email booking code & status" subject={subject} body={message} to={b.email} mailbox={process.env.STUDIO_EMAIL} />
         </div>
-      </div>
-
-      {/* Details */}
-      <div style={{ border: '1px solid var(--concrete-line)', marginBottom: 32 }}>
-        {[
-          { label: 'SESSION TYPE',   value: booking.type.charAt(0).toUpperCase() + booking.type.slice(1) },
-          { label: 'EMAIL',          value: booking.email },
-          { label: 'PHONE',          value: booking.phone ?? '—' },
-          { label: 'DATE',           value: fmt(booking.starts_at) },
-          { label: 'TIME',           value: `${fmtTime(booking.starts_at)} – ${fmtTime(booking.ends_at)}` },
-          { label: 'DURATION',       value: `${booking.duration_hours} hours` },
-          { label: 'RATE',           value: `UGX ${Number(booking.rate_per_hour).toLocaleString()} / hr` },
-          { label: 'TOTAL',          value: `UGX ${Number(booking.total_amount).toLocaleString()}` },
-          { label: 'DEPOSIT',        value: `UGX ${Number(booking.deposit_amount).toLocaleString()} — ${booking.deposit_paid ? 'PAID' : 'NOT YET PAID'}` },
-          { label: 'FULL PAYMENT',   value: booking.full_paid ? 'PAID' : 'NOT YET PAID' },
-          { label: 'PAYMENT REF',    value: booking.payment_ref ?? '—' },
-          { label: 'NOTES',          value: booking.notes ?? '—' },
-          { label: 'ADMIN NOTES',    value: booking.admin_notes ?? '—' },
-          { label: 'BOOKED ON',      value: fmt(booking.created_at) },
-        ].map(row => (
-          <div key={row.label} style={{ display: 'flex', padding: '16px 24px', borderBottom: '1px solid var(--concrete-line)' }}>
-            <div style={{ width: 160, flexShrink: 0, fontSize: 11, letterSpacing: '0.12em', color: 'var(--gold)', fontWeight: 600 }}>{row.label}</div>
-            <div style={{ fontSize: 14, color: 'var(--sand-dim)' }}>{row.value}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Actions */}
-      <BookingActions booking={booking} />
+      </section>
     </div>
-  )
+  </>
 }

@@ -8,7 +8,7 @@ import type {
 
 export interface DbAdapter {
   // Visitor Feedback
-  saveFeedback(id: string, message: string): Promise<void>
+  saveFeedback(id: string, message: string, email?: string, name?: string): Promise<void>
   listFeedback(): Promise<StudioFeedback[]>
 
   // Bookings

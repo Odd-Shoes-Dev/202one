@@ -31,6 +31,7 @@ async function handleNotification(notification: Notification | null) {
 }
 
 export async function GET(request: Request) {
+  if (!pesapalConfig()) return new Response(null, { status: 404 })
   const params = new URL(request.url).searchParams
   return handleNotification({
     OrderNotificationType: params.get('OrderNotificationType'),
@@ -40,6 +41,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!pesapalConfig()) return new Response(null, { status: 404 })
   let notification: Notification | null
   try {
     notification = await request.json() as Notification | null

@@ -1,39 +1,18 @@
 import { db } from '@/lib/adapters/db'
-import { email } from '@/lib/adapters/email'
-import { payment } from '@/lib/adapters/payment'
 import type { Booking, BookingInput, BookingFilter } from '@/lib/types'
 
 export const bookingService = {
 
-  async create(data: BookingInput): Promise<{ booking: Booking; paymentIntent: { id: string; amount: number } }> {
-    // 1. Create the booking in DB (status: pending)
-    const booking = await db.createBooking(data)
-
-    // 2. Create a payment intent for the deposit
-    const intent = await payment.createPaymentIntent(booking.deposit_amount, booking.id)
-
-    // 3. Notify the artist — booking received, payment instructions to follow
-    await email.sendBookingReceived(booking)
-
-    // 4. Notify the studio admin
-    await email.sendAdminNewBooking(booking)
-
-    return {
-      booking,
-      paymentIntent: { id: intent.id, amount: intent.amount },
-    }
+  async create(data: BookingInput) {
+    return { booking: await db.createBooking(data) }
   },
 
-  async confirm(id: string, adminNotes?: string): Promise<Booking> {
-    const booking = await db.updateBookingStatus(id, 'confirmed', adminNotes)
-    await email.sendBookingConfirmed(booking)
-    return booking
+  async confirm(id: string, adminNotes?: string) {
+    return db.updateBookingStatus(id, 'confirmed', adminNotes)
   },
 
-  async cancel(id: string, adminNotes?: string): Promise<Booking> {
-    const booking = await db.updateBookingStatus(id, 'cancelled', adminNotes)
-    await email.sendBookingCancelled(booking)
-    return booking
+  async cancel(id: string, adminNotes?: string) {
+    return db.updateBookingStatus(id, 'cancelled', adminNotes)
   },
 
   async markDepositPaid(id: string, paymentRef: string): Promise<Booking> {
@@ -44,11 +23,11 @@ export const bookingService = {
   },
 
   async markFullyPaid(id: string): Promise<Booking> {
-    return db.updateBookingPayment(id, { full_paid: true })
+    return db.updateBookingPayment(id, { full_paid: true, deposit_paid: true, payment_ref: 'manual' })
   },
 
-  async complete(id: string): Promise<Booking> {
-    return db.updateBookingStatus(id, 'completed')
+  async complete(id: string, adminNotes?: string): Promise<Booking> {
+    return db.updateBookingStatus(id, 'completed', adminNotes)
   },
 
   async get(id: string): Promise<Booking | null> {

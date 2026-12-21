@@ -3,96 +3,45 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Booking } from '@/lib/types'
+import { balance, billable } from '@/lib/booking-summary'
+import s from '../../admin.module.css'
 
-async function updateStatus(id: string, status: string, adminNotes?: string) {
-  const res = await fetch(`/api/admin/bookings/${id}/status`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status, adminNotes }),
-  })
-  return res.json()
-}
-
-async function updatePayment(id: string, field: 'deposit' | 'full') {
-  const res = await fetch(`/api/admin/bookings/${id}/payment`, {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ field }),
-  })
-  return res.json()
-}
-
-export default function BookingActions({ booking }: { booking: Booking }) {
-  const [adminNotes, setAdminNotes] = useState(booking.admin_notes ?? '')
-  const [loading, setLoading] = useState<string | null>(null)
+export default function BookingActions({ booking: b }: { booking: Booking }) {
+  const [notes, setNotes] = useState(b.admin_notes ?? '')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const router = useRouter()
-
-  async function handle(action: string, status?: string) {
-    setLoading(action)
-    if (status) {
-      await updateStatus(booking.id, status, adminNotes || undefined)
-    } else if (action === 'deposit') {
-      await updatePayment(booking.id, 'deposit')
-    } else if (action === 'full') {
-      await updatePayment(booking.id, 'full')
-    }
-    setLoading(null)
-    router.refresh()
+  async function change(action: string) {
+    const payment = action === 'deposit' || action === 'full'
+    if (payment && !confirm('Record this ' + action + ' payment as received?')) return
+    if (action === 'cancelled' && !confirm('Cancel this booking?')) return
+    setBusy(true)
+    setError('')
+    try {
+      const response = await fetch('/api/admin/bookings/' + b.id + (payment ? '/payment' : '/status'), {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payment ? { field: action } : { status: action, adminNotes: notes }),
+      })
+      if (!response.ok) setError((await response.json()).error)
+      router.refresh()
+    } catch {
+      setError('Could not save changes. Please refresh and check this booking.')
+    } finally { setBusy(false) }
   }
-
-  const btnStyle = (color: string, bg = 'transparent') => ({
-    background: bg,
-    border: `1px solid ${color}`,
-    color: bg !== 'transparent' ? 'var(--black)' : color,
-    padding: '12px 22px',
-    fontSize: 12,
-    fontWeight: 600,
-    letterSpacing: '0.08em',
-    cursor: 'pointer',
-    transition: 'all 0.2s ease',
-    opacity: loading ? 0.6 : 1,
-  })
-
-  return (
-    <div>
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ fontSize: 11, letterSpacing: '0.14em', color: 'var(--gold)', fontWeight: 600, marginBottom: 8 }}>ADMIN NOTES</div>
-        <textarea
-          value={adminNotes}
-          onChange={e => setAdminNotes(e.target.value)}
-          placeholder="Add internal notes..."
-          rows={3}
-          style={{ width: '100%', background: 'var(--black-soft)', border: '1px solid var(--concrete-line)', color: 'var(--sand)', fontSize: 14, padding: '12px 14px', outline: 'none', resize: 'vertical' }}
-        />
-      </div>
-
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-        {booking.status === 'pending' && (
-          <button style={btnStyle('var(--gold-bright)', 'var(--gold-bright)')} disabled={!!loading} onClick={() => handle('confirm', 'confirmed')}>
-            {loading === 'confirm' ? '...' : 'Confirm booking'}
-          </button>
-        )}
-        {(booking.status === 'pending' || booking.status === 'confirmed') && (
-          <button style={btnStyle('var(--copper)')} disabled={!!loading} onClick={() => handle('cancel', 'cancelled')}>
-            {loading === 'cancel' ? '...' : 'Cancel booking'}
-          </button>
-        )}
-        {booking.status === 'confirmed' && (
-          <button style={btnStyle('var(--concrete)')} disabled={!!loading} onClick={() => handle('complete', 'completed')}>
-            {loading === 'complete' ? '...' : 'Mark completed'}
-          </button>
-        )}
-        {!booking.deposit_paid && (
-          <button style={btnStyle('var(--sand-dim)')} disabled={!!loading} onClick={() => handle('deposit')}>
-            {loading === 'deposit' ? '...' : 'Mark deposit paid'}
-          </button>
-        )}
-        {booking.deposit_paid && !booking.full_paid && (
-          <button style={btnStyle('var(--sand-dim)')} disabled={!!loading} onClick={() => handle('full')}>
-            {loading === 'full' ? '...' : 'Mark fully paid'}
-          </button>
-        )}
-      </div>
+  const button = (action: string, title: string) => <button className={action === 'confirmed' ? s.primary : s.button}
+    disabled={busy} onClick={() => change(action)}>{title}</button>
+  return <div className={s.form}>
+    <label>Internal notes<textarea rows={3} value={notes} onChange={e => setNotes(e.target.value)} maxLength={2000} /></label>
+    <div className={s.actions}>
+      {notes !== (b.admin_notes ?? '') && button('notes', 'Save notes')}
+      {b.status === 'pending' && button('confirmed', 'Confirm booking')}
+      {b.status === 'confirmed' && button('completed', 'Mark completed')}
+      {['pending','confirmed'].includes(b.status) && button('cancelled', 'Cancel booking')}
     </div>
-  )
+    {billable(b) && balance(b) > 0 && <div className={s.actions}>
+      {!b.deposit_paid && b.deposit_amount < b.total_amount && button('deposit', 'Mark deposit paid')}
+      {button('full', 'Mark fully paid')}
+    </div>}
+    {error && <p role="alert">{error}</p>}
+  </div>
 }

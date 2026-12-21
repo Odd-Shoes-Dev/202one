@@ -1,77 +1,20 @@
-# Database Migrations
+# Local database
 
-## Setup
+Use Node.js 24 and npm. Run `npm ci` and then `npm run dev` at the repository root. Open [the admin](http://127.0.0.1:3000/admin) and enter the generated `ADMIN_PASSWORD` from `.env.local`.
 
-1. Create a Neon project at [neon.tech](https://neon.tech)
-2. Copy the connection string from Neon dashboard → Connection Details
-3. Paste it into `.env.local`:
-   ```
-   DATABASE_URL=postgresql://...
-   ```
+The launcher starts a persistent PostgreSQL 17 cluster under `.local/postgres`, bound to 127.0.0.1 on port 54322. The web server binds to 127.0.0.1. Stop it with Ctrl+C. If a local cluster is already running, the launcher reuses it. Use `npm run migrate` for database setup without the website. Running it twice is safe. No cloud account or system PostgreSQL installation is required.
 
-Each environment (dev, staging, prod) has its own `.env.local` pointing to its own Neon database. The runner always hits exactly the database you point it at.
+Keep `.env.local` and the cluster private. The launcher generates missing admin, session and database secrets on first use. Preserve the database password with the cluster. Changing the file alone does not rotate the database role. Back up the stopped cluster and environment file together before moving the project.
 
----
+## Schema changes
 
-## Running migrations
+Add numbered SQL files to [db/migrations](../db/migrations/). The runner in [db/local.mjs](../db/local.mjs) takes a PostgreSQL advisory lock and applies each pending file and its log entry in a transaction. Leave applied files unchanged. A failed file rolls back and stops startup.
 
-```bash
-npm run migrate
-```
+- 001–007 create the migration log, bookings, pricing, promotions, events, sessions and feedback.
+- 008–010 preserve the earlier payment and WhatsApp schema for later use.
+- 011 adds booking codes, submission identifiers, quoted line items and enquiry reply details.
+- 012 protects confirmed or blocked room reservations against overlap. Creative services do not reserve the room.
 
-The runner will:
-1. Connect to the database in `DATABASE_URL`
-2. Check which migrations have already been applied (tracked in `migrations_log` table)
-3. Apply only the pending ones, in order
-4. Stop immediately if any migration fails — the failed migration is not recorded, so you can fix and re-run
+## Later hosting
 
----
-
-## Adding a new migration
-
-1. Create a new file in `neon/migrations/` with the next number:
-   ```
-   007_add_column_to_bookings.sql
-   ```
-2. Write the SQL
-3. Run `npm run migrate`
-
-**Rules:**
-- Files are numbered sequentially: `001_`, `002_`, `003_`, ...
-- Once a file has been committed and run in any environment, **never edit it**
-- If you need to change something, write a new migration file
-- Never use the runner in a way that skips files — the order matters
-
----
-
-## Migration files
-
-| File | What it creates |
-|---|---|
-| `001_create_migrations_log.sql` | The `migrations_log` table that tracks what has run |
-| `002_create_bookings.sql` | Core `bookings` table — the aggregate root |
-| `003_create_pricing.sql` | Pricing tiers with default seed data |
-| `004_create_promotions.sql` | Promotions and discounts |
-| `005_create_events.sql` | Community events |
-| `006_create_sessions.sql` | 202One Sessions (live recordings) |
-| `007_create_feedback.sql` | Visitor submissions shown under Admin → Feedback |
-| `008_create_studio_checkout_payments.sql` | Checkout holds, itemized quotes, and verified Flutterwave test payments |
-| `009_add_pesapal_checkout.sql` | Pesapal environment and order tracking ID for studio payments |
-
----
-
-## How the runner tracks what has run
-
-Each database has a `migrations_log` table:
-
-```sql
-SELECT * FROM migrations_log ORDER BY applied_at;
-
- id | filename                          | applied_at
-----+-----------------------------------+------------------------
-  1 | 001_create_migrations_log.sql     | 2026-08-22 10:00:00+00
-  2 | 002_create_bookings.sql           | 2026-08-22 10:00:01+00
-  3 | 003_create_pricing.sql            | 2026-08-22 10:00:01+00
-```
-
-This table is per-database — prod and dev track independently. A migration that has run in prod will not re-run. A migration that is missing from dev will be applied when you run `npm run migrate` against dev.
+The current launcher and query pool use loopback only. Setting `DATABASE_URL` cannot redirect local migrations. For Neon, provision a separate database, verify its existing schema and migration history, apply pending SQL in order, and explicitly replace the local connection and start command. Decide separately which local records should be transferred. Validate sessions, secure cookies, payment callbacks and email delivery before hosting.

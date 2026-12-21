@@ -1,4 +1,22 @@
-# Admin Section
+# Local studio admin
+
+Start with [local setup](migrations.md). Sign in at [/admin](http://127.0.0.1:3000/admin). Use the dashboard to browse the schedule in East Africa Time. Bookings can be requested from /book or entered under New booking. Requests start pending. Search by client, email, service or booking code. Confirming a room reservation checks for overlapping confirmed or blocked sessions.
+
+Open a booking to save private notes, confirm or cancel, mark a deposit or full payment after verifying receipt, and prepare a booking code email. Status changes do not send email. Cancelling a booking does not refund money.
+
+Invoices use a stable number derived from the booking code. Each shows the saved quote, amounts paid and current balance. Open Print / Save PDF for a printable copy, or Email invoice for an editable plain text draft. Attach a saved PDF manually if needed. Cancelled bookings are excluded from outstanding balances.
+
+Inbox receives local website enquiries, training requests, event requests and visitor feedback. Replies are available for submissions with a contact address. Anonymous feedback has no reply button. Enter the studio address as STUDIO_EMAIL in .env.local and restart when it is available. Select the same sender in your email client and read incoming mail there. Open mail app and Copy draft do not transmit mail or sync the mailbox.
+
+Pricing changes affect future quotes. The best current promotion applies to studio time only. Content controls featured videos and community events.
+
+---
+
+## Longer-term design notes
+
+The following is the original roadmap. It includes features planned for later releases.
+
+## Admin Section
 
 ## Purpose
 

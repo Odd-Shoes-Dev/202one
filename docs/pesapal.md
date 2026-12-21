@@ -1,10 +1,12 @@
-# Pesapal checkout
+# Pesapal checkout (deferred)
+
+The configuration in lib/pesapal.ts is commented out. Checkout, status polling and callbacks are disabled. The instructions below describe a future sandbox setup. Restore the configuration only after switching the booking and payment adapters to the same hosted database and reconciling the checkout price calculation with the local catalog.
 
 The `/book` checkout takes UGX deposits and full payments through Pesapal API 3.0. Pesapal hosts the payment page and shows the methods available to the merchant account. The app checks the transaction reference, amount, and currency with Pesapal before confirming a booking. The browser return and Pesapal’s Instant Payment Notification (IPN) both trigger verification.
 
 ## Set up a test deployment
 
-1. Use a sandbox Neon database. For an existing database with migrations through `008`, apply [`009_add_pesapal_checkout.sql`](../neon/migrations/009_add_pesapal_checkout.sql) in the Neon SQL Editor. On a new database, apply all migration files in order.
+1. Use a sandbox Neon database. For an existing database with migrations through `008`, apply [`009_add_pesapal_checkout.sql`](../db/migrations/009_add_pesapal_checkout.sql) in the Neon SQL Editor. On a new database, apply all migration files in order.
 2. Choose the public HTTPS origin for the sandbox app. In Pesapal’s [IPN registration form](https://developer.pesapal.com/how-to-integrate/e-commerce/api-30-json/registeripnurl), register `https://YOUR-TEST-HOST/api/payments/pesapal` using the sandbox account. Select `POST` or `GET` and copy the returned `ipn_id`. The app sends the browser to `https://YOUR-TEST-HOST/book/payment/confirm` after payment.
 3. Set these server environment variables on the sandbox host. For local development, use `.env.local` and a public HTTPS tunnel to reach the running app.
 

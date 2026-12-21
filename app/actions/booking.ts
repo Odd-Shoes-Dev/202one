@@ -1,9 +1,11 @@
 'use server'
 
 import { bookingService } from '@/lib/services/booking.service'
+import { requireAdmin } from './auth'
 import type { BookingInput } from '@/lib/types'
 
 export async function createBooking(data: BookingInput) {
+  await requireAdmin()
   try {
     const result = await bookingService.create(data)
     return { success: true, data: result }

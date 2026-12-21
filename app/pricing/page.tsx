@@ -1,3 +1,4 @@
+import { studioCatalog } from '@/lib/studio-catalog'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import SitePage from '@/app/components/SitePage'
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
   description: 'Build a custom package for studio time, creative services, and event coverage in Mbarara.',
 }
 
-export default function PricingPage() {
+export default async function PricingPage() {
   return (
     <SitePage
       title="Build Your Price"
@@ -17,7 +18,7 @@ export default function PricingPage() {
       description="Choose your studio time and the creative services you need. See the total before you book."
       actions={<Link href="#booking-flow" className={styles.primaryButton}>Build a package</Link>}
     >
-      <StudioPriceBuilder />
+      <StudioPriceBuilder catalog={await studioCatalog()} />
     </SitePage>
   )
 }

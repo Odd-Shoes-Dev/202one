@@ -1,9 +1,11 @@
 'use server'
 
+import { studioCatalog } from '@/lib/studio-catalog'
+import { bookingService } from '@/lib/services/booking.service'
 import { db } from '@/lib/adapters/db'
 import { readEventItems } from '@/lib/event-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
-import { quoteLines, readQuote, ugx } from '@/lib/studio-quote'
+import { quoteLines, readQuote, studioDeposit, ugx } from '@/lib/studio-quote'
 import { findTrainingPackage } from '@/lib/training'
 import type { FeedbackState } from './feedback'
 
@@ -42,17 +44,29 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     const tier = String(data.get('tier') ?? '')
     const hours = String(data.get('hours') ?? '')
     const quote = readQuote({ tier, hours, extras: String(data.get('extras') ?? '') })
-    const lines = quoteLines(quote)
     const date = String(data.get('date') ?? '')
     const start = Number(data.get('start'))
-    if (!quote.tier || tier !== quote.tier || Number(hours) !== quote.hours || !lines.length || !isBookableTime({ date, start, hours: quote.hours })) {
+    if (!quote.tier || tier !== quote.tier || Number(hours) !== quote.hours || (quote.tier === 'services' && !quote.extras.length) || !isBookableTime({ date, start, hours: quote.hours })) {
       return { status: 'error', message: 'Go back and choose a valid package, date, and time.' }
     }
-    details.push(
-      `Preferred time: ${date} · ${studioTime(start)}–${studioTime(start + quote.hours)} EAT`,
-      ...lines.map(({ title, amount }) => `${title} · ${ugx(amount)}`),
-      `Estimated total: ${ugx(lines.reduce((sum, line) => sum + line.amount, 0))}`,
-    )
+    try {
+      const catalog = await studioCatalog()
+      const items = quoteLines(quote, catalog)
+      const total = items.reduce((sum, item) => sum + item.amount, 0)
+      if (data.get('quotedTotal') !== String(total)) {
+        return { status: 'error', message: 'The studio price changed. Refresh the page to review the new quote.' }
+      }
+      const starts = new Date(date + 'T' + studioTime(start) + ':00+03:00')
+      const { booking: request } = await bookingService.create({
+        submission_id: id, artist_name: name, email, notes, type: quote.tier, items,
+        starts_at: starts, ends_at: new Date(starts.getTime() + quote.hours * 3600000),
+        rate_per_hour: catalog.plans[quote.tier].hourly, duration_hours: quote.hours,
+        total_amount: total, deposit_amount: Math.min(studioDeposit, total),
+      })
+      return { status: 'success', bookingCode: request.booking_code, message: 'Booking request received. Your booking code is ' + request.booking_code + '. We’ll confirm availability by email.' }
+    } catch {
+      return { status: 'error', message: 'Could not save this booking. Check with the studio before submitting it again.' }
+    }
   }
 
   if (event) {
@@ -87,16 +101,14 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   }
 
   try {
-    await db.saveFeedback(id, message)
+    await db.saveFeedback(id, message, email, name)
     return {
       status: 'success',
       message: training
         ? 'Your training request was sent. The studio will reply by email to confirm availability and fees.'
-        : booking
-          ? 'Your booking request was sent. The studio will reply by email to confirm availability.'
-          : event
-            ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
-            : 'Your enquiry was sent. The studio will reply by email.',
+        : event
+          ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
+          : 'Your enquiry was sent. The studio will reply by email.',
     }
   } catch (error) {
     console.error('[submitEnquiry] Unable to save enquiry', error instanceof Error ? error.name : '')

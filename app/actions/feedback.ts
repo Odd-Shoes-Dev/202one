@@ -5,6 +5,7 @@ import { db } from '@/lib/adapters/db'
 export type FeedbackState = {
   status: 'idle' | 'success' | 'error'
   message: string
+  bookingCode?: string
 }
 
 export async function submitFeedback(_previous: FeedbackState, data: FormData): Promise<FeedbackState> {

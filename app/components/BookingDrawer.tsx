@@ -44,7 +44,7 @@ export default function BookingDrawer({ open, onClose, initialTier }: Props) {
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close">✕</button>
         </div>
         <div className={styles.drawerBody}>
-          <BookingForm onSuccess={onClose} initialTier={initialTier} />
+          <BookingForm key={initialTier} onSuccess={onClose} initialTier={initialTier} />
         </div>
       </aside>
     </>

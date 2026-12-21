@@ -2,6 +2,7 @@ import { pesapalConfig, readPesapalTrackingId } from '@/lib/pesapal'
 import { paymentBookingId, reconcileStudioPayment } from '@/lib/studio-payments'
 
 export async function GET(request: Request) {
+  if (!pesapalConfig()) return new Response(null, { status: 404 })
   const config = pesapalConfig()
   const params = new URL(request.url).searchParams
   const callbackReference = params.get('OrderMerchantReference')

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect, useId } from 'react'
 import { createBooking, calculateBookingTotal } from '@/app/actions/booking'
 import styles from './BookingForm.module.css'
@@ -41,15 +42,6 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
   const [step, setStep] = useState<Step>(initialTier ? 'details' : 'type')
   const [form, setForm] = useState<FormState>({ ...empty, type: initialTier ?? '' })
 
-  useEffect(() => {
-    if (initialTier) {
-      setForm({ ...empty, type: initialTier })
-      setStep('details')
-    } else {
-      setForm(empty)
-      setStep('type')
-    }
-  }, [initialTier])
   const [total, setTotal] = useState<{ subtotal: number; discount: number; total: number; promoApplied: string | null } | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,7 +64,6 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
   }
 
   function buildDatetimes() {
-    const [h, m] = form.start_time.split(':').map(Number)
     const starts = new Date(`${form.date}T${form.start_time}:00`)
     const ends = new Date(starts.getTime() + form.duration * 60 * 60 * 1000)
     return { starts, ends }
@@ -104,7 +95,7 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
     setLoading(false)
 
     if (result.success && result.data) {
-      setBookingId(result.data.booking.id)
+      setBookingId(result.data.booking.booking_code)
       setStep('done')
       onSuccess?.()
     } else {
@@ -117,9 +108,9 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
       <div className={styles.done}>
         <div className={styles.doneIcon}>✓</div>
         <h2 className={styles.doneTitle}>Booking received.</h2>
-        <p className={styles.doneSub}>We've sent a confirmation to <strong>{form.email}</strong>. The team will be in touch with payment instructions for the UGX 10,000 deposit to secure your slot.</p>
+        <p className={styles.doneSub}>We’ll contact <strong>{form.email}</strong> to confirm availability and payment details.</p>
         <p className={styles.doneRef}>Reference: <span>{bookingId}</span></p>
-        <a href="/" className={styles.doneBack}>Back to 202One</a>
+        <Link href="/" className={styles.doneBack}>Back to 202One</Link>
       </div>
     )
   }

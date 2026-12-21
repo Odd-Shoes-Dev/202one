@@ -1,3 +1,5 @@
+import type { Promotion } from './types'
+
 export const plans = {
   space: { title: 'Private studio space', description: 'A private room for rehearsals, practice, or student projects.', hourly: 35000 },
   session: { title: 'Recording session', description: 'Studio time with an engineer for vocals, instruments, or live sessions.', hourly: 60000 },
@@ -38,10 +40,22 @@ export function readQuote({ tier, hours, extras }: QuoteQuery): QuoteSelection {
   }
 }
 
-export function quoteLines({ tier, hours, extras }: QuoteSelection) {
+export type StudioCatalog = {
+  plans: Record<StudioPlan, { title: string; description: string; hourly: number; note?: string | null; tagline?: string }>
+  promotions: Pick<Promotion, 'name' | 'discount_type' | 'discount_value' | 'applies_to' | 'badge_label'>[]
+}
+
+export function quoteLines({ tier, hours, extras }: QuoteSelection, catalog: StudioCatalog = { plans, promotions: [] }) {
   if (!tier) return []
-  const plan = plans[tier]
+  const plan = catalog.plans[tier]
   const studio = plan.hourly ? [{ title: `${plan.title} × ${hours} ${hours === 1 ? 'hour' : 'hours'}`, amount: plan.hourly * hours }] : []
+  const discount = catalog.promotions.reduce((best, promo) => {
+    if (!studio.length || (promo.applies_to && !promo.applies_to.includes(tier))) return best
+    const amount = Math.min(studio[0].amount, promo.discount_type === 'percentage'
+      ? Math.round(studio[0].amount * promo.discount_value / 100) : promo.discount_value)
+    return amount > best.amount ? { title: promo.badge_label || promo.name, amount } : best
+  }, { title: '', amount: 0 })
+  if (discount.amount) studio.push({ title: discount.title, amount: -discount.amount })
   return studio.concat(extras.map((id) => ({ title: addons[id].title, amount: addons[id].price })))
 }
 

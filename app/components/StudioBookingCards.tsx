@@ -1,16 +1,18 @@
+import { studioCatalog } from '@/lib/studio-catalog'
 import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
-import { bookingHref, plans, ugx } from '@/lib/studio-quote'
+import { bookingHref, ugx } from '@/lib/studio-quote'
 import StudioPlanIcon from './StudioPlanIcon'
 import styles from './Site.module.css'
 
 const studioOptions = ['space', 'session', 'production'] as const
 
-export default function StudioBookingCards() {
+export default async function StudioBookingCards() {
+  const { plans } = await studioCatalog()
   return (
     <div className={styles.studioRateCards}>
       {studioOptions.map((tier) => {
-        const { title, description, hourly } = plans[tier]
+        const { title, description, hourly, note, tagline } = plans[tier]
         const titleId = `studio-plan-${tier}`
 
         return (
@@ -20,12 +22,13 @@ export default function StudioBookingCards() {
                 <StudioPlanIcon plan={tier} />
                 <span>{title}</span>
               </h3>
-              <p>{description}</p>
+              <p>{tagline} {description}</p>
             </div>
             <div className={styles.studioCardBooking}>
               <p className={styles.studioCardPrice}>
                 <strong>{ugx(hourly)}</strong> <span>/ hour</span>
               </p>
+              {note && <small>{note}</small>}
               <Link
                 href={bookingHref({ tier, hours: 1, extras: [] })}
                 className={styles.studioBookButton}

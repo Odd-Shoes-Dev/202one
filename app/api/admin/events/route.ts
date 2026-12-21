@@ -8,7 +8,7 @@ export async function POST(req: NextRequest) {
   const session = await getIronSession<SessionData>(await cookies(), sessionOptions)
   if (!session.isAdmin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const data = await req.json()
-  if (data.date) data.date = new Date(data.date)
+  if (data.event_date) data.event_date = new Date(data.event_date)
   const event = await db.createEvent(data)
   return NextResponse.json({ success: true, event })
 }

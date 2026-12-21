@@ -9,7 +9,7 @@ import type { QuoteOptions } from '@/lib/studio-quote'
 import styles from './ContactForm.module.css'
 import site from './Site.module.css'
 
-type Booking = { quote: QuoteOptions; date: string; start: number }
+type Booking = { quote: QuoteOptions; date: string; start: number; total: number }
 type Training = { selected?: string; options: { slug: string; title: string }[]; minDate: string }
 
 const initialState: FeedbackState = { status: 'idle', message: '' }
@@ -36,6 +36,7 @@ export default function ContactForm({ booking, eventItems, packageEnquiry, train
     data.set('submissionId', submissionId.current)
     if (booking) {
       data.set('kind', 'booking')
+      data.set('quotedTotal', String(booking.total))
       data.set('tier', booking.quote.tier)
       data.set('hours', String(booking.quote.hours))
       data.set('extras', booking.quote.extras.join(','))

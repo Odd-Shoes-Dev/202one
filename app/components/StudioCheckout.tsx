@@ -6,7 +6,7 @@ import { useRef, useState, type FormEvent } from 'react'
 import { openStudioCheckout } from '@/app/book/payment-action'
 import type { PesapalEnvironment } from '@/lib/pesapal'
 import type { StudioPaymentWindow } from '@/lib/studio-payments'
-import { addons, durationOptions, plans, quoteLines, studioDeposit, ugx, type QuoteSelection, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
+import { addons, durationOptions, type StudioCatalog, quoteLines, studioDeposit, ugx, type QuoteSelection, type StudioAddon, type StudioPlan } from '@/lib/studio-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import ContactForm from './ContactForm'
 import StudioPaymentDialog from './StudioPaymentDialog'
@@ -17,8 +17,8 @@ import styles from './StudioCheckout.module.css'
 const startHours = [9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
 
 export default function StudioCheckout({
-  initial, paymentMode, whatsappAvailable,
-}: { initial: QuoteSelection; paymentMode?: PesapalEnvironment; whatsappAvailable: boolean }) {
+  catalog, initial, paymentMode, whatsappAvailable,
+}: { catalog: StudioCatalog; initial: QuoteSelection; paymentMode?: PesapalEnvironment; whatsappAvailable: boolean }) {
   const [quote, setQuote] = useState(initial)
   const [step, setStep] = useState(0)
   const [date, setDate] = useState('')
@@ -35,7 +35,7 @@ export default function StudioCheckout({
   const heading = useRef<HTMLDivElement>(null)
   const checkoutAvailable = Boolean(paymentMode)
   const steps = ['Build package', checkoutAvailable ? 'Choose time' : 'Preferred time', checkoutAvailable ? 'Checkout' : 'Request booking']
-  const lines = quoteLines(quote)
+  const lines = quoteLines(quote, catalog)
   const selectedQuote = quote.tier ? { ...quote, tier: quote.tier } : null
   const total = lines.reduce((sum, line) => sum + line.amount, 0)
   const slot = { date, start: Number(start), hours: quote.hours }
@@ -109,7 +109,7 @@ export default function StudioCheckout({
   }
 
   const nextAction = (
-    <button type="button" className={`${styles.primary} ${site.iconLabel}`} disabled={!total} onClick={() => changeStep(1)}>
+    <button type="button" className={`${styles.primary} ${site.iconLabel}`} disabled={!lines.length} onClick={() => changeStep(1)}>
       <CalendarDays aria-hidden="true" /> Choose date and time
     </button>
   )
@@ -132,7 +132,7 @@ export default function StudioCheckout({
               <fieldset className={styles.fieldset}>
                 <legend>Choose a starting point</legend>
                 <div className={styles.planGrid}>
-                  {Object.entries(plans).map(([id, plan]) => (
+                  {Object.entries(catalog.plans).map(([id, plan]) => (
                     <label className={styles.option} key={id}>
                       <input type="radio" name="studio-tier" value={id} checked={quote.tier === id} onChange={() => setQuote({ ...quote, tier: id as StudioPlan })} />
                       <span>
@@ -198,7 +198,7 @@ export default function StudioCheckout({
           {step === 2 && selectedQuote && !checkoutAvailable && (
             <div className={styles.form}>
               <p>{date} · {studioTime(slot.start)}–{studioTime(slot.start + slot.hours)} EAT</p>
-              <ContactForm booking={{ quote: selectedQuote, date, start: slot.start }} />
+              <ContactForm booking={{ quote: selectedQuote, date, start: slot.start, total }} />
               <div className={styles.buttons}>
                 <button type="button" className={styles.secondary} onClick={() => changeStep(1)}>Change time</button>
               </div>
@@ -257,7 +257,7 @@ export default function StudioCheckout({
             {step === 2 && deposit && <div><dt>Balance after deposit</dt><dd>{ugx(total - Math.min(studioDeposit, total))}</dd></div>}
           </dl>}
           {!selectedQuote && <p>Choose a package to see the price.</p>}
-          {selectedQuote && total === 0 && <p>Choose at least one service to continue.</p>}
+          {selectedQuote && !lines.length && <p>Choose at least one service to continue.</p>}
           {step === 0 && <div className={styles.desktopAction}>{nextAction}</div>}
         </aside>
         {step === 0 && (

@@ -1,3 +1,5 @@
+import { connection } from 'next/server'
+import { db } from '@/lib/adapters/db'
 import { ArrowRight, Clapperboard, Headphones, MicVocal, Music } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image from 'next/image'
@@ -38,9 +40,20 @@ const otherGatherings = [
   { title: 'Listening Sessions', Icon: Headphones },
 ]
 
-export default function CommunityPage() {
+export default async function CommunityPage() {
+  await connection()
+  const events = await db.listVisibleEvents()
   return (
     <SitePage title="Community" image="community" description="A place for Mbarara’s artists, makers and storytellers to meet and learn together.">
+      {events.length > 0 && <section className={styles.section}>
+        <h2>Upcoming events</h2>
+        {events.map(event => <article key={event.id} className={styles.heading}>
+          <h3>{event.name}</h3>
+          <p>{new Date(event.event_date).toLocaleString('en-UG', { timeZone: 'Africa/Kampala', dateStyle: 'medium', timeStyle: 'short' })} EAT · {event.is_free ? 'Free' : 'Ticketed'}</p>
+          <p>{event.description}</p>
+          {event.rsvp_link?.startsWith('https://') && <a className={styles.aboutLink} href={event.rsvp_link}>RSVP</a>}
+        </article>)}
+      </section>}
       <section id="what-happens-here" className={styles.section} aria-labelledby="community-gatherings">
         <header className={styles.heading}>
           <h2 id="community-gatherings">What happens here</h2>
