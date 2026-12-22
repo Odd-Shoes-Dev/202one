@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Roboto, Space_Grotesk } from 'next/font/google'
+import ThemeScript from './components/ThemeScript'
 import './globals.css'
 
 const roboto = Roboto({
@@ -26,14 +27,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${roboto.variable} ${wordmarkFont.variable}`} suppressHydrationWarning>
-      <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(function(){var t=localStorage.getItem('202one-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');})()`,
-          }}
-        />
-      </head>
       <body>
+        <ThemeScript />
         {children}
       </body>
     </html>

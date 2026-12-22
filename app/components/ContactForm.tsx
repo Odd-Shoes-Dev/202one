@@ -25,6 +25,7 @@ export default function ContactForm({ booking, eventItems, packageEnquiry, train
   const submissionId = useRef<string | null>(null)
   const [subject, setSubject] = useState(packageEnquiry ? 'Creative services' : 'Studio booking')
   const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
   const [email, setEmail] = useState('')
   const [message, setMessage] = useState(packageEnquiry ? `I’d like to enquire about the ${packageEnquiry} package.\n\n` : '')
   const [trainingPackage, setTrainingPackage] = useState(training?.selected ?? '')
@@ -64,7 +65,7 @@ export default function ContactForm({ booking, eventItems, packageEnquiry, train
             ? 'Share your contact details so we can confirm availability and arrange payment.'
             : eventItems
               ? 'Share your date, venue or plans so we can confirm availability and pricing.'
-              : 'Tell us what you’re planning. We’ll reply to the email you provide.'}</p>
+              : 'Tell us what you’re planning. We’ll call or WhatsApp you to reply.'}</p>
         </>
       )}
       {isStudioEnquiry && (
@@ -104,7 +105,11 @@ export default function ContactForm({ booking, eventItems, packageEnquiry, train
         <input name="name" autoComplete="name" placeholder={isPlainForm ? 'Your full name' : undefined} required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
       </label>
       <label>
-        <span>Reply email</span>
+        <span>Phone (for a quick call or WhatsApp)</span>
+        <input name="phone" type="tel" autoComplete="tel" placeholder="+256 7XX XXX XXX" required maxLength={40} value={phone} onChange={(event) => setPhone(event.target.value)} />
+      </label>
+      <label>
+        <span>Email</span>
         <input name="email" type="email" autoComplete="email" placeholder={isPlainForm ? 'you@example.com' : undefined} required maxLength={200} value={email} onChange={(event) => setEmail(event.target.value)} />
       </label>
       <label>

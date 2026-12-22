@@ -25,7 +25,6 @@ export default function StudioCheckout({
   const [start, setStart] = useState('')
   const [deposit, setDeposit] = useState(false)
   const [whatsappOptIn, setWhatsAppOptIn] = useState(false)
-  const [whatsappNumber, setWhatsAppNumber] = useState('')
   const [error, setError] = useState('')
   const [paymentStatusHref, setPaymentStatusHref] = useState('')
   const [paying, setPaying] = useState(false)
@@ -76,13 +75,14 @@ export default function StudioCheckout({
       const form = new FormData(event.currentTarget)
       const name = String(form.get('customer') ?? '').trim()
       const email = String(form.get('email') ?? '').trim()
-      const phone = whatsappAvailable && whatsappOptIn ? whatsappNumber : undefined
-      const details = JSON.stringify({ quote, date, start, deposit, name, email, phone })
+      const phone = String(form.get('phone') ?? '').trim()
+      const whatsappNumber = whatsappAvailable && whatsappOptIn ? phone : undefined
+      const details = JSON.stringify({ quote, date, start, deposit, name, email, phone, whatsappNumber })
       if (attempt.current?.details !== details) {
         attempt.current = { id: crypto.randomUUID(), details }
       }
       const result = await openStudioCheckout({
-        id: attempt.current.id, quote: selectedQuote, date, start: slot.start, deposit, name, email, whatsappNumber: phone,
+        id: attempt.current.id, quote: selectedQuote, date, start: slot.start, deposit, name, email, phone, whatsappNumber,
       })
       if ('paymentWindow' in result) {
         setPaymentWindow(result.paymentWindow)
@@ -118,7 +118,7 @@ export default function StudioCheckout({
     <section id="booking-flow" className={styles.checkout} aria-labelledby="checkout-heading">
       <header ref={heading} tabIndex={-1} className={styles.heading}>
         {paymentMode === 'sandbox' && <p className={styles.notice}>Test checkout · Sample rates</p>}
-        {!checkoutAvailable && <p className={styles.notice}>Request a booking and the studio will confirm availability by email.</p>}
+        {!checkoutAvailable && <p className={styles.notice}>Request a booking and the studio will call or WhatsApp you to confirm availability.</p>}
         <h2 id="checkout-heading">{steps[step]}</h2>
         <ol className={styles.steps} aria-label="Booking progress">
           {steps.map((label, index) => <li key={label} aria-current={step === index ? 'step' : undefined}>{label}</li>)}
@@ -211,20 +211,15 @@ export default function StudioCheckout({
               <p>{date} · {studioTime(slot.start)}–{studioTime(slot.start + slot.hours)} EAT</p>
               <div className={styles.formGrid}>
                 <label><span>Customer name</span><input name="customer" autoComplete="name" required maxLength={100} placeholder={paymentMode === 'live' ? 'Your name' : 'Demo customer'} /></label>
+                <label><span>Phone (for a quick call or WhatsApp)</span><input name="phone" type="tel" autoComplete="tel" required maxLength={40} placeholder="+256 7XX XXX XXX" /></label>
                 <label><span>Email</span><input name="email" type="email" autoComplete="email" required maxLength={200} placeholder={paymentMode === 'live' ? 'you@example.com' : 'demo@example.com'} /></label>
               </div>
               {whatsappAvailable && (
                 <div className={styles.whatsapp}>
                   <label className={styles.whatsappConsent}>
                     <input type="checkbox" checked={whatsappOptIn} onChange={(event) => setWhatsAppOptIn(event.target.checked)} />
-                    <span>Send my booking confirmation on WhatsApp</span>
+                    <span>Also send my booking confirmation on WhatsApp</span>
                   </label>
-                  {whatsappOptIn && (
-                    <label>
-                      <span>WhatsApp number</span>
-                      <input type="tel" autoComplete="tel" required maxLength={40} placeholder="+256 7XX XXX XXX" value={whatsappNumber} onChange={(event) => setWhatsAppNumber(event.target.value)} />
-                    </label>
-                  )}
                 </div>
               )}
               {paymentMode === 'sandbox' && <p>Use sample details for this test checkout.</p>}

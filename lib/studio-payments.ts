@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { getSql } from '@/lib/adapters/db/client'
 import { bookingWhatsAppConfig, normalizeWhatsAppNumber, scheduleBookingWhatsApp } from '@/lib/booking-whatsapp'
+import { normalizePhone } from '@/lib/phone'
 import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { cancelPesapalCheckout, checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
 import { addons, studioDeposit, durationOptions, plans, quoteLines, type QuoteOptions } from '@/lib/studio-quote'
@@ -27,6 +28,7 @@ type CheckoutInput = {
   deposit: boolean
   name: string
   email: string
+  phone: string
   whatsappNumber?: string
 }
 
@@ -82,8 +84,9 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
 
   const name = typeof input.name === 'string' ? input.name.trim() : ''
   const email = typeof input.email === 'string' ? input.email.trim() : ''
-  if (!name || name.length > 100 || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: 'Enter a name and a valid email address.' }
+  const phone = normalizePhone(input.phone)
+  if (!name || name.length > 100 || !phone || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { error: 'Enter your name, a valid phone number, and a valid email address.' }
   }
 
   const wantsWhatsApp = input.whatsappNumber !== undefined
@@ -107,7 +110,7 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
   const type = quote.tier === 'services' ? 'event' : quote.tier
   const startsAt = `${date}T${studioTime(start)}:00+03:00`
   const endsAt = `${date}T${studioTime(start + quote.hours)}:00+03:00`
-  const checkoutDetails = [type, startsAt, endsAt, amount, items, name, email]
+  const checkoutDetails = [type, startsAt, endsAt, amount, items, name, email, phone]
   if (whatsappNumber) checkoutDetails.push(whatsappNumber)
   const hash = createHash('sha256').update(JSON.stringify(checkoutDetails)).digest('hex')
   const reference = `202ONE-${id}`
@@ -119,8 +122,8 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
   const [, created] = await sql.transaction([
     sql`SELECT pg_advisory_xact_lock(hashtext('202one-studio-schedule'))`,
     sql`WITH reservation AS (
-      INSERT INTO bookings (id, type, artist_name, email, starts_at, ends_at, rate_per_hour, duration_hours, total_amount, deposit_amount, admin_notes)
-      SELECT ${id}::uuid, ${type}::booking_type, ${name}, ${email}, ${startsAt}::timestamptz, ${endsAt}::timestamptz,
+      INSERT INTO bookings (id, type, artist_name, email, phone, starts_at, ends_at, rate_per_hour, duration_hours, total_amount, deposit_amount, admin_notes)
+      SELECT ${id}::uuid, ${type}::booking_type, ${name}, ${email}, ${phone}, ${startsAt}::timestamptz, ${endsAt}::timestamptz,
         ${plans[quote.tier].hourly}, ${quote.hours}, ${total}, ${depositAmount},
         ${config.environment === 'sandbox' ? 'Pesapal sandbox booking' : null}
       WHERE ${startsAt}::timestamptz > now() AND NOT EXISTS (

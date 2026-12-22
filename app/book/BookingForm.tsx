@@ -108,7 +108,7 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
       <div className={styles.done}>
         <div className={styles.doneIcon}>✓</div>
         <h2 className={styles.doneTitle}>Booking received.</h2>
-        <p className={styles.doneSub}>We’ll contact <strong>{form.email}</strong> to confirm availability and payment details.</p>
+        <p className={styles.doneSub}>We’ll call or WhatsApp <strong>{form.phone}</strong> to confirm availability and payment details.</p>
         <p className={styles.doneRef}>Reference: <span>{bookingId}</span></p>
         <Link href="/" className={styles.doneBack}>Back to 202One</Link>
       </div>
@@ -161,7 +161,7 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
               <input id={`${fieldId}-email`} className={styles.input} type="email" value={form.email} onChange={e => set('email', e.target.value)} placeholder="your@email.com" />
             </div>
             <div className={styles.field}>
-              <label className={styles.label} htmlFor={`${fieldId}-phone`}>Phone <span className={styles.optional}>(optional)</span></label>
+              <label className={styles.label} htmlFor={`${fieldId}-phone`}>Phone <span>*</span></label>
               <input id={`${fieldId}-phone`} className={styles.input} type="tel" value={form.phone} onChange={e => set('phone', e.target.value)} placeholder="+256 7xx xxx xxx" />
             </div>
             <div className={styles.field}>
@@ -173,7 +173,7 @@ export default function BookingForm({ onSuccess, initialTier }: { onSuccess?: ()
             <button className={styles.btnBack} onClick={() => setStep('type')}>Back</button>
             <button
               className={styles.btnNext}
-              disabled={!form.artist_name || !form.email}
+              disabled={!form.artist_name || !form.phone || !form.email}
               onClick={() => setStep('datetime')}
             >
               Continue

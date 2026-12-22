@@ -26,7 +26,7 @@ export default async function TrainingBookingPage({
         </Link>
         <header className={styles.intro}>
           <h1 id="book-training">Book a training session</h1>
-          <p>Choose a package and your preferred date and time. The studio will reply by email to confirm availability and fees.</p>
+          <p>Choose a package and your preferred date and time. The studio will call or WhatsApp you to confirm availability and fees.</p>
         </header>
         <ContactForm key={selected?.slug} training={{ selected: selected?.slug, options, minDate: studioToday() }} />
       </section>

@@ -28,7 +28,7 @@ export default async function BookPage({
       image="booking"
       description={paymentMode
         ? 'Build your package, choose a time in Mbarara, and continue to checkout.'
-        : 'Build your package and request a preferred time in Mbarara. We’ll reply by email to confirm availability.'}
+        : 'Build your package and request a preferred time in Mbarara. We’ll call or WhatsApp you to confirm availability.'}
       actions={<>
         <Link href="#booking-flow" className={styles.primaryButton}>{paymentMode ? 'Start booking' : 'Request a booking'}</Link>
         {!servicesOnly && <Link href="#events" className={styles.outlineButton}>View event packages</Link>}

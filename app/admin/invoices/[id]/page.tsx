@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { requireAdmin } from '@/app/actions/auth'
 import { db } from '@/lib/adapters/db'
 import { balance, billable, studioDate, studioHours } from '@/lib/booking-summary'
+import { whatsAppUrl } from '@/lib/phone'
 import { ugx } from '@/lib/studio-quote'
 import brand from '@/app/components/Nav.module.css'
 import ManualEmail from '../../ManualEmail'
@@ -35,7 +36,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
         <div><h1 className={s.pageTitle}>Invoice</h1><strong>{number}</strong><p>{studioDate(b.created_at)}</p></div>
       </header>
       <div className={s.row}>
-        <div><small>Bill to</small><strong>{b.artist_name}</strong><p>{b.email}</p></div>
+        <div><small>Bill to</small><strong>{b.artist_name}</strong>{b.phone && <p>{b.phone}</p>}<p>{b.email}</p></div>
         <div><small>Booking · {b.status}</small><strong>{b.booking_code}</strong><p>{when}</p></div>
       </div>
       {items.map((item,i) => <div key={i} className={s.row}><span>{item.title}</span><span>{ugx(item.amount)}</span></div>)}
@@ -43,6 +44,10 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
       <p className={s.quiet}>Please quote your booking code when replying.</p>
     </article>
     <div className={s.noPrint + ' ' + s.padded}>
+      {b.phone && <div className={s.actions} style={{marginBottom:18}}>
+        <a className={s.primary} href={`tel:${b.phone}`}>Call {b.phone}</a>
+        <a className={s.button} href={whatsAppUrl(b.phone)} target="_blank" rel="noreferrer">WhatsApp</a>
+      </div>}
       <ManualEmail label="Email invoice" subject={'202One Studio · Invoice ' + number} body={message} mailbox={mailbox} to={b.email} />
     </div>
   </div>

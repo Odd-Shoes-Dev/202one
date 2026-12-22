@@ -6,6 +6,7 @@ import { db } from '@/lib/adapters/db'
 import { readEventItems } from '@/lib/event-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, studioDeposit, ugx } from '@/lib/studio-quote'
+import { normalizePhone } from '@/lib/phone'
 import { findTrainingPackage } from '@/lib/training'
 import type { FeedbackState } from './feedback'
 
@@ -14,6 +15,7 @@ const subjects = ['Studio booking', 'Student project', 'Creative services', 'Stu
 export async function submitEnquiry(_previous: FeedbackState, data: FormData): Promise<FeedbackState> {
   const id = data.get('submissionId')
   const name = String(data.get('name') ?? '').trim()
+  const rawPhone = String(data.get('phone') ?? '').trim()
   const email = String(data.get('email') ?? '').trim()
   const notes = String(data.get('message') ?? '').trim()
   const subject = subjects.find((item) => item === data.get('subject'))
@@ -24,8 +26,9 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   if (typeof id !== 'string' || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
     return { status: 'error', message: 'Refresh the page and try again.' }
   }
-  if (!name || name.length > 100 || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { status: 'error', message: 'Enter your name and a valid reply email.' }
+  const phone = normalizePhone(rawPhone)
+  if (!name || name.length > 100 || !phone || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { status: 'error', message: 'Enter your name, a valid phone number, and a valid email address.' }
   }
   if (notes.length > 1000 || (!booking && !event && !training && (!subject || !notes))) {
     return {
@@ -37,7 +40,8 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
   const details = [
     training ? 'Training booking request' : booking ? 'Booking enquiry' : event ? 'Event package enquiry' : `Studio enquiry · ${subject}`,
     `Name: ${name.replace(/\s+/g, ' ')}`,
-    `Reply to: ${email}`,
+    `Phone: ${phone}`,
+    `Email: ${email}`,
   ]
 
   if (booking) {
@@ -58,12 +62,12 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
       }
       const starts = new Date(date + 'T' + studioTime(start) + ':00+03:00')
       const { booking: request } = await bookingService.create({
-        submission_id: id, artist_name: name, email, notes, type: quote.tier, items,
+        submission_id: id, artist_name: name, email, phone, notes, type: quote.tier, items,
         starts_at: starts, ends_at: new Date(starts.getTime() + quote.hours * 3600000),
         rate_per_hour: catalog.plans[quote.tier].hourly, duration_hours: quote.hours,
         total_amount: total, deposit_amount: Math.min(studioDeposit, total),
       })
-      return { status: 'success', bookingCode: request.booking_code, message: 'Booking request received. Your booking code is ' + request.booking_code + '. We’ll confirm availability by email.' }
+      return { status: 'success', bookingCode: request.booking_code, message: 'Booking request received. Your booking code is ' + request.booking_code + '. We’ll call or WhatsApp you on ' + phone + ' to confirm availability.' }
     } catch {
       return { status: 'error', message: 'Could not save this booking. Check with the studio before submitting it again.' }
     }
@@ -105,10 +109,10 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
     return {
       status: 'success',
       message: training
-        ? 'Your training request was sent. The studio will reply by email to confirm availability and fees.'
+        ? 'Your training request was sent. The studio will call or WhatsApp you on ' + phone + ' to confirm availability and fees.'
         : event
-          ? 'Your event enquiry was sent. The studio will reply by email to confirm availability and pricing.'
-          : 'Your enquiry was sent. The studio will reply by email.',
+          ? 'Your event enquiry was sent. The studio will call or WhatsApp you on ' + phone + ' to confirm availability and pricing.'
+          : 'Your enquiry was sent. The studio will call or WhatsApp you on ' + phone + '.',
     }
   } catch (error) {
     console.error('[submitEnquiry] Unable to save enquiry', error instanceof Error ? error.name : '')

@@ -34,6 +34,7 @@ export default function NewBooking({ catalog }: { catalog: StudioCatalog }) {
   return <form className={s.columns} action={action}>
     <section className={s.panel + ' ' + s.padded + ' ' + s.form}>
       <label>Client name<input name="name" required maxLength={100} value={name} onChange={e => setName(e.target.value)} /></label>
+      <label>Phone<input name="phone" type="tel" autoComplete="tel" placeholder="+256 7XX XXX XXX" required maxLength={40} /></label>
       <label>Email<input name="email" type="email" required maxLength={200} value={email} onChange={e => setEmail(e.target.value)} /></label>
       <label>Package<select name="tier" value={tier} onChange={e => setTier(e.target.value as StudioPlan)}>
         {Object.entries(catalog.plans).map(([key, plan]) => <option key={key} value={key}>{plan.title}</option>)}

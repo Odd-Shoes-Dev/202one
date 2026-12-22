@@ -4,6 +4,8 @@ import { after } from 'next/server'
 import { getSql } from '@/lib/adapters/db/client'
 import { ugx, type quoteLines } from '@/lib/studio-quote'
 
+export { normalizePhone as normalizeWhatsAppNumber } from './phone'
+
 export function bookingWhatsAppConfig() {
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()
   const token = process.env.WHATSAPP_ACCESS_TOKEN?.trim()
@@ -13,14 +15,6 @@ export function bookingWhatsAppConfig() {
   if (!phoneId || !/^\d+$/.test(phoneId) || !token || !template || !/^[a-z0-9_]+$/.test(template)
     || !/^v\d+\.\d+$/.test(version)) return null
   return { phoneId, token, template, language, version }
-}
-
-export function normalizeWhatsAppNumber(input: unknown) {
-  if (typeof input !== 'string' || input.length > 40 || !/^[+\d\s()-]+$/.test(input)) return null
-  let number = input.replace(/[\s()-]/g, '')
-  if (/^0[1-9]\d{8}$/.test(number)) number = `+256${number.slice(1)}`
-  if (/^256[1-9]\d{8}$/.test(number)) number = `+${number}`
-  return /^\+[1-9]\d{7,14}$/.test(number) ? number : null
 }
 
 const bookingDate = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'Africa/Kampala' })
