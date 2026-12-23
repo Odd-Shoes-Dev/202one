@@ -4,6 +4,7 @@ import FeedbackButton from './FeedbackButton'
 import styles from './Footer.module.css'
 
 export default function Footer() {
+  const phone = (process.env.STUDIO_CONTACT_PHONE || '+256200913432').trim()
   return (
     <footer className={styles.footer}>
       <div className={styles.inner}>
@@ -12,6 +13,7 @@ export default function Footer() {
             <Link href="/" className={styles.logo} aria-label="202One Studio home">202<span>One</span></Link>
             <p>Raised here. Sent everywhere.</p>
             <p>Mbarara, Uganda</p>
+            <a className={styles.email} href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
             <a className={styles.email} href="mailto:info@blueoxkampus.com">info@blueoxkampus.com</a>
           </div>
           <nav className={styles.links} aria-label="Services and studio links">

@@ -31,6 +31,8 @@
 .address svg { inline-size: 1.25rem; block-size: 1.25rem; }
 .address > span { display: grid; gap: .125rem; }
 .address span span { color: var(--site-muted); font-size: .875rem; }
+.phone { color: inherit; font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; }
+.phone:hover { color: var(--site-orange); }
 
 .mapLink {
   display: inline-flex;

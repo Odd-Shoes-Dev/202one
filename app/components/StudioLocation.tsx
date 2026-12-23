@@ -13,6 +13,7 @@ const mapParams = new URLSearchParams({
 
 export default function StudioLocation({ compact = false }: { compact?: boolean }) {
   const Heading = compact ? 'div' : 'header'
+  const phone = (process.env.STUDIO_CONTACT_PHONE || '+256200913432').trim()
   const directions = (
     <a
       className={compact ? `${styles.directions} ${site.iconLabel}` : styles.mapLink}
@@ -50,7 +51,11 @@ export default function StudioLocation({ compact = false }: { compact?: boolean 
           <div className={styles.mapActions}>
             <p className={styles.address}>
               <MapPin aria-hidden="true" />
-              <span><strong>202One Studio</strong><span>Mbarara, Uganda</span></span>
+              <span>
+                <strong>202One Studio</strong>
+                <span>Mbarara, Uganda</span>
+                <a className={styles.phone} href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
+              </span>
             </p>
             {directions}
           </div>
