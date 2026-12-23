@@ -12,4 +12,5 @@ export const email: EmailAdapter = {
   sendBookingConfirmed: (booking) => provider().sendBookingConfirmed(booking),
   sendBookingCancelled: (booking) => provider().sendBookingCancelled(booking),
   sendAdminNewBooking: (booking, extra) => provider().sendAdminNewBooking(booking, extra),
+  sendAdminEnquiry: (enquiry) => provider().sendAdminEnquiry(enquiry),
 }

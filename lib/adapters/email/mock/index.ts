@@ -26,4 +26,10 @@ export const mockEmail: EmailAdapter = {
     console.log(`  Type: ${booking.type} | Starts: ${booking.starts_at}`)
     console.log(`  Booking ID: ${booking.id}`)
   },
+
+  async sendAdminEnquiry(enquiry) {
+    console.log(`[EMAIL] New ${enquiry.kind.toLowerCase()} → admin`)
+    console.log(`  From: ${enquiry.name} (${enquiry.email}, ${enquiry.phone})`)
+    console.log(`  ${enquiry.details}`)
+  },
 }

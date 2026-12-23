@@ -16,6 +16,16 @@ export type AdminBookingExtra = {
   checkoutReference?: string
 }
 
+export type AdminEnquiry = {
+  id: string
+  kind: string
+  name: string
+  email: string
+  phone: string
+  details: string
+  siteUrl?: string
+}
+
 export function resendEmailConfig() {
   const apiKey = process.env.RESEND_API_KEY?.trim()
   if (!apiKey) return null
@@ -38,6 +48,62 @@ function detailRow(label: string, value: string, link?: string) {
     ? `<a href="${escapeHtml(link)}" style="color:#a63806">${escapeHtml(value)}</a>`
     : escapeHtml(value)
   return `<tr><td style="padding:6px 12px 6px 0;color:#64656d;vertical-align:top;white-space:nowrap">${escapeHtml(label)}</td><td style="padding:6px 0;color:#0c0d13">${content}</td></tr>`
+}
+
+function buildAdminEnquiryEmail(enquiry: AdminEnquiry) {
+  const siteUrl = (enquiry.siteUrl || process.env.SITE_URL?.trim() || 'http://127.0.0.1:3000').replace(/\/$/, '')
+  const inboxUrl = `${siteUrl}/admin/feedback#${enquiry.id}`
+  const loginUrl = `${siteUrl}/admin/login`
+  const whatsapp = whatsAppUrl(enquiry.phone)
+  const lines = enquiry.details.split('\n').filter(Boolean)
+
+  const text = [
+    `NEW ${enquiry.kind.toUpperCase()} — 202One Studio`,
+    '',
+    'A new enquiry was received. Log in to the admin dashboard to view and reply:',
+    inboxUrl,
+    'Admin login: ' + loginUrl,
+    'Replying to this email does not change anything in the dashboard.',
+    '',
+    '— Contact details —',
+    'Name: ' + enquiry.name,
+    'Phone / WhatsApp: ' + enquiry.phone,
+    'WhatsApp chat: ' + whatsapp,
+    'Email: ' + enquiry.email,
+    '',
+    '— Details —',
+    ...lines,
+    '',
+    '202One Studio · Mbarara, Uganda · ' + STUDIO_ADMIN_EMAIL,
+  ].join('\n')
+
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f7f6f3;font-family:Arial,Helvetica,sans-serif;color:#0c0d13">
+  <div style="max-width:620px;margin:0 auto;background:#fff;border:1px solid #deddd9">
+    <div style="padding:22px 28px;background:#0c0d13;color:#fff">
+      <div style="font-size:22px;font-weight:700;letter-spacing:-.04em">202<span style="color:#ff7133">One</span> Studio</div>
+      <div style="margin-top:8px;font-size:15px">New ${escapeHtml(enquiry.kind.toLowerCase())}</div>
+    </div>
+    <div style="padding:24px 28px">
+      <p style="margin:0 0 14px;font-size:15px">A new ${escapeHtml(enquiry.kind.toLowerCase())} was received.</p>
+      <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#393a43">Log in to the admin dashboard to view this message and follow up. Replying to this email does not change anything in the dashboard.</p>
+      <p style="margin:0 0 24px">
+        <a href="${escapeHtml(inboxUrl)}" style="display:inline-block;padding:12px 20px;background:#ff7133;color:#fff;text-decoration:none;font-weight:700;font-size:14px">Open in admin inbox</a>
+        <a href="${escapeHtml(loginUrl)}" style="display:inline-block;margin-left:10px;padding:12px 16px;color:#a63806;text-decoration:underline;font-weight:700;font-size:14px">Admin login</a>
+      </p>
+      <h2 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#64656d">Contact details</h2>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:20px">
+        ${detailRow('Name', enquiry.name)}
+        ${detailRow('Phone', enquiry.phone, `tel:${enquiry.phone}`)}
+        ${detailRow('WhatsApp', 'Open WhatsApp chat', whatsapp)}
+        ${detailRow('Email', enquiry.email, `mailto:${enquiry.email}`)}
+      </table>
+      <h2 style="margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#64656d">Details</h2>
+      <pre style="margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;font-family:Arial,Helvetica,sans-serif">${escapeHtml(enquiry.details)}</pre>
+    </div>
+    <div style="padding:16px 28px;border-top:1px solid #deddd9;font-size:12px;color:#64656d">202One Studio · Mbarara, Uganda · ${STUDIO_ADMIN_EMAIL}</div>
+  </div></body></html>`
+
+  return { subject: `New ${enquiry.kind.toLowerCase()} · ${enquiry.name}`, html, text }
 }
 
 function buildAdminBookingEmail(booking: Booking, extra: AdminBookingExtra) {
@@ -157,6 +223,20 @@ export const resendEmail: EmailAdapter = {
     await send(config, {
       to: config.to,
       replyTo: booking.email,
+      ...content,
+    })
+  },
+
+  async sendAdminEnquiry(enquiry: AdminEnquiry) {
+    const config = resendEmailConfig()
+    if (!config) {
+      console.warn('[EMAIL] RESEND_API_KEY is not set; admin enquiry notification was not sent')
+      return
+    }
+    const content = buildAdminEnquiryEmail(enquiry)
+    await send(config, {
+      to: config.to,
+      replyTo: enquiry.email,
       ...content,
     })
   },

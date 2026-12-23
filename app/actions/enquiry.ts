@@ -7,7 +7,7 @@ import { readEventItems } from '@/lib/event-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, studioDeposit, ugx } from '@/lib/studio-quote'
 import { normalizePhone } from '@/lib/phone'
-import { scheduleAdminBookingEmail } from '@/lib/booking-notifications'
+import { scheduleAdminBookingEmail, scheduleAdminEnquiryEmail } from '@/lib/booking-notifications'
 import { findTrainingPackage } from '@/lib/training'
 import type { FeedbackState } from './feedback'
 
@@ -108,6 +108,14 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
 
   try {
     await db.saveFeedback(id, message, email, name)
+    await scheduleAdminEnquiryEmail({
+      id,
+      kind: training ? 'Training request' : event ? 'Event quote request' : 'Studio enquiry',
+      name: name.replace(/\s+/g, ' '),
+      email,
+      phone,
+      details: message,
+    })
     return {
       status: 'success',
       message: training
