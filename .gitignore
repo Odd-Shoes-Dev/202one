@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Local PostgreSQL cluster and development logs
 /.local/
+
+!.env.example

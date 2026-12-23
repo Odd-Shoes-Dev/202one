@@ -29,7 +29,7 @@ The admin section gives the 202One team control over what appears on the landing
 | Styling | CSS Modules | Direct port of the prototype's design system; no utility-class translation needed |
 | Fonts | Fraunces + Space Grotesk (via next/font) | Serif for soul, sans for clarity — established in the prototype |
 | Database | Adapter pattern (provider TBD) | Easy to swap between Supabase, PlanetScale, Postgres, etc. |
-| Email | Adapter pattern (provider TBD) | Swap between Resend, SendGrid, Nodemailer, etc. |
+| Email | Resend (with mock fallback) | Sends admin booking notifications when `RESEND_API_KEY` is set |
 | Payments | Adapter pattern (provider TBD) | Mobile money (MTN/Airtel) + card; provider decided at integration time |
 | Auth | TBD | Required for admin section and future user accounts |
 | Deployment | TBD (Vercel recommended) | |

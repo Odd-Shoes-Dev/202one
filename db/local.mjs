@@ -14,7 +14,7 @@ for (const [key, size] of Object.entries({ ADMIN_PASSWORD: 15, SESSION_SECRET: 3
     appendFileSync(envPath, '\n' + key + '=' + env[key] + '\n', { mode: 0o600 })
   }
 }
-if (env.STUDIO_EMAIL === undefined) appendFileSync(envPath, '\nSTUDIO_EMAIL=\n')
+if (env.STUDIO_EMAIL === undefined) appendFileSync(envPath, '\nSTUDIO_EMAIL=info@blueoxkampus.com\n')
 
 const databaseDir = resolve('.local/postgres')
 const options = { user: 'studio', password: env.LOCAL_DB_PASSWORD, port: 54322 }

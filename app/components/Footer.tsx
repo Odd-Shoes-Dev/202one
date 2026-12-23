@@ -12,6 +12,7 @@ export default function Footer() {
             <Link href="/" className={styles.logo} aria-label="202One Studio home">202<span>One</span></Link>
             <p>Raised here. Sent everywhere.</p>
             <p>Mbarara, Uganda</p>
+            <a className={styles.email} href="mailto:info@blueoxkampus.com">info@blueoxkampus.com</a>
           </div>
           <nav className={styles.links} aria-label="Services and studio links">
             <div>

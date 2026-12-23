@@ -1,6 +1,7 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import { getSql } from '@/lib/adapters/db/client'
 import { bookingWhatsAppConfig, normalizeWhatsAppNumber, scheduleBookingWhatsApp } from '@/lib/booking-whatsapp'
+import { scheduleAdminBookingEmail } from '@/lib/booking-notifications'
 import { normalizePhone } from '@/lib/phone'
 import { isBookableTime, studioTime } from '@/lib/studio-schedule'
 import { cancelPesapalCheckout, checkoutMinutes, createPesapalCheckout, PesapalCheckoutRejected, verifyPesapalPayment, type PesapalConfig, type PesapalEnvironment } from '@/lib/pesapal'
@@ -162,6 +163,34 @@ export async function startStudioPayment(config: PesapalConfig, input: CheckoutI
     }
     return { error: 'The checkout link is still pending. Try again shortly or check the payment status.', statusHref }
   }
+
+  await scheduleAdminBookingEmail({
+    id,
+    booking_code: `202ONE-${id}`,
+    type,
+    status: 'pending',
+    artist_name: name,
+    email,
+    phone,
+    notes: config.environment === 'sandbox' ? 'Pesapal sandbox booking' : null,
+    starts_at: new Date(startsAt),
+    ends_at: new Date(endsAt),
+    rate_per_hour: plans[quote.tier].hourly,
+    duration_hours: quote.hours,
+    total_amount: total,
+    deposit_amount: depositAmount,
+    deposit_paid: false,
+    full_paid: false,
+    payment_ref: null,
+    admin_notes: config.environment === 'sandbox' ? 'Pesapal sandbox booking' : null,
+    items,
+    created_at: new Date(),
+    updated_at: new Date(),
+  }, {
+    whatsappOptIn: Boolean(whatsappNumber),
+    paymentState: 'Pending (Pesapal checkout started, not paid yet)',
+    checkoutReference: reference,
+  })
 
   try {
     const checkout = await createPesapalCheckout(config, reference, amount, { name, email }, amount < total)

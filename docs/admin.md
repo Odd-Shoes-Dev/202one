@@ -8,6 +8,8 @@ Invoices use a stable number derived from the booking code. Each shows the saved
 
 Inbox receives local website enquiries, training requests, event requests and visitor feedback. Replies are available for submissions with a contact address. Anonymous feedback has no reply button. Enter the studio address as STUDIO_EMAIL in .env.local and restart when it is available. Select the same sender in your email client and read incoming mail there. Open mail app and Copy draft do not transmit mail or sync the mailbox.
 
+When `RESEND_API_KEY` is configured, a new booking request also emails the admin at `STUDIO_EMAIL` (defaults to `info@blueoxkampus.com`) with the client's phone/WhatsApp/email and booking details, plus a link to `/admin/bookings/<id>` and a reminder to log in to change the booking status. Replying to that email does not change the booking status.
+
 Pricing changes affect future quotes. The best current promotion applies to studio time only. Content controls featured videos and community events.
 
 ---

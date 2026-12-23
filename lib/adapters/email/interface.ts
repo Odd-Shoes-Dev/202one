@@ -1,8 +1,9 @@
 import type { Booking } from '@/lib/types'
+import type { AdminBookingExtra } from './resend'
 
 export interface EmailAdapter {
   sendBookingReceived(booking: Booking): Promise<void>   // to artist
   sendBookingConfirmed(booking: Booking): Promise<void>  // to artist
   sendBookingCancelled(booking: Booking): Promise<void>  // to artist
-  sendAdminNewBooking(booking: Booking): Promise<void>   // to studio admin
+  sendAdminNewBooking(booking: Booking, extra?: AdminBookingExtra): Promise<void>   // to studio admin
 }

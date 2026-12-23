@@ -7,6 +7,7 @@ import { readEventItems } from '@/lib/event-quote'
 import { isBookableTime, studioTime, studioToday } from '@/lib/studio-schedule'
 import { quoteLines, readQuote, studioDeposit, ugx } from '@/lib/studio-quote'
 import { normalizePhone } from '@/lib/phone'
+import { scheduleAdminBookingEmail } from '@/lib/booking-notifications'
 import { findTrainingPackage } from '@/lib/training'
 import type { FeedbackState } from './feedback'
 
@@ -67,6 +68,7 @@ export async function submitEnquiry(_previous: FeedbackState, data: FormData): P
         rate_per_hour: catalog.plans[quote.tier].hourly, duration_hours: quote.hours,
         total_amount: total, deposit_amount: Math.min(studioDeposit, total),
       })
+      await scheduleAdminBookingEmail(request, { paymentState: 'Unpaid (booking request — no online payment yet)' })
       return { status: 'success', bookingCode: request.booking_code, message: 'Booking request received. Your booking code is ' + request.booking_code + '. We’ll call or WhatsApp you on ' + phone + ' to confirm availability.' }
     } catch {
       return { status: 'error', message: 'Could not save this booking. Check with the studio before submitting it again.' }

@@ -1,5 +1,15 @@
 import { mockEmail } from './mock'
+import { resendEmail, resendEmailConfig } from './resend'
 import type { EmailAdapter } from './interface'
 
-// Swap this import when a real provider (Resend, SendGrid, etc.) is ready.
-export const email: EmailAdapter = mockEmail
+function provider(): EmailAdapter {
+  return resendEmailConfig() ? resendEmail : mockEmail
+}
+
+// Uses Resend when RESEND_API_KEY is set; falls back to the console mock otherwise.
+export const email: EmailAdapter = {
+  sendBookingReceived: (booking) => provider().sendBookingReceived(booking),
+  sendBookingConfirmed: (booking) => provider().sendBookingConfirmed(booking),
+  sendBookingCancelled: (booking) => provider().sendBookingCancelled(booking),
+  sendAdminNewBooking: (booking, extra) => provider().sendAdminNewBooking(booking, extra),
+}
